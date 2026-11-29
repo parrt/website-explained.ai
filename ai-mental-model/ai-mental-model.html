@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How AI Writes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one tall cinematic stage, flow runs top to bottom (always a dark "lab" so the glass and glow read), controls and past runs beneath. */
+:root{
+  --bg:#f4f5f8; --ink:#1b1d26; --muted:#5d6273; --line:#dde0e8; --chip:#e9ebf1;
+  --you:#2f6fdb; --ai:#d9622b; --stage:#0a0d1b;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12141b; --ink:#eceef4; --muted:#a2a7b6; --line:#2c303c; --chip:#22252f;
+    --you:#7aa7ff; --ai:#ff9259; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12141b; --ink:#eceef4; --muted:#a2a7b6; --line:#2c303c; --chip:#22252f;
+  --you:#7aa7ff; --ai:#ff9259; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{margin:0 auto;padding-block:20px 48px;
+  padding-left:max(16px, 3vw, env(safe-area-inset-left, 0px));padding-right:max(16px, 3vw, env(safe-area-inset-right, 0px))}
+.intro{margin:0 0 20px}
+.intro .byline{margin:-6px 0 18px;font-size:15px;color:var(--muted)}
+.lede b{color:var(--ink)}
+.traits{display:grid;grid-template-columns:1fr;gap:14px;margin:26px 0 8px}
+@media (min-width:760px){.traits{grid-template-columns:1fr 1fr}}
+.trait{min-width:0;border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:color-mix(in srgb,var(--chip) 45%,var(--bg))}
+.trait .pill{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--bg);background:var(--ink);border-radius:99px;padding:3px 10px}
+.trait h2{font-size:clamp(18px,2.1vw,21px);line-height:1.25;margin:10px 0 6px;text-wrap:balance}
+.trait p{margin:0 0 8px;font-size:16px;line-height:1.55}
+.trait .tip{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line);color:var(--muted)}
+.trait .tip b{color:var(--ai)}
+.intro p{font-size:clamp(16px,1.9vw,18px);line-height:1.6;margin:0 0 12px;color:var(--ink)}
+.intro b{font-weight:650}
+h1{font-size:clamp(26px,4.4vw,40px);line-height:1.15;margin:4px 0 14px;text-wrap:balance;letter-spacing:-.01em}
+.stage{container-type:inline-size;border-radius:20px;overflow:hidden;background:var(--stage);box-shadow:0 20px 50px -24px rgba(10,13,27,.55)}
+#scene{display:block;width:100%;height:auto;touch-action:manipulation}
+.tileText{font:600 19px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#fff}
+.rowText{font:600 20px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#eef1ff}
+.headText{font:700 13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.12em;fill:#8f9bc8}
+.pctText{font:600 15px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#aab3d8;font-variant-numeric:tabular-nums}
+.steps{list-style:none;margin:0;padding:clamp(5px,1.1cqw,10px) clamp(7px,1.6cqw,14px) clamp(7px,1.6cqw,14px);display:flex;gap:clamp(4px,.9cqw,8px);flex-wrap:wrap;background:var(--stage)}
+.steps li{flex:1 1 0;min-width:max-content;text-align:center;font-size:clamp(8px,1.5cqw,15px);font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  color:#7f89b3;border:1px solid #2a3157;border-radius:99px;padding:clamp(3px,.7cqw,7px) clamp(5px,1.1cqw,11px);transition:background .25s,color .25s,border-color .25s}
+.steps li.on{color:#0a0d1b;background:#eef1ff;border-color:#eef1ff}
+.rowTextSmall{font:600 14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#9aa3c7;font-style:italic}
+@media (max-width:600px){.pctText{font-size:22px}.rowText{font-size:26px}.rowTextSmall{font-size:19px}.headText{font-size:17px}}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 6px}
+.ctl{font:inherit;font-size:15px;font-weight:600;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:var(--ink);padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.ctl:hover{border-color:var(--muted)}
+.ctl:focus-visible,.speed input:focus-visible{outline:3px solid var(--you);outline-offset:2px}
+.ctl.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:104px;justify-content:center}
+.ctl:disabled{opacity:.45;cursor:default}
+.ctl.nudge{animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ai) 0%,transparent)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--ai) 35%,transparent)}}
+.speed{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;margin-left:auto}
+.speed input{width:120px;accent-color:var(--ai)}
+.speed output{min-width:3ch;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+.loop{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600;cursor:pointer}
+.loop input{width:18px;height:18px;accent-color:var(--ai)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px;margin:4px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:4px;display:inline-block}
+.sw.you{background:var(--you)} .sw.ai{background:var(--ai)}
+.history{margin-top:22px}
+.history h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.history ol{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:4px}
+.history li{font-size:17px}
+.history .p{color:var(--you)} .history .g{color:var(--ai);font-weight:600}
+.history .empty{color:var(--muted);font-size:14px}
+@media (max-width:560px){.speed{margin-left:0}}
+</style>
+</head>
+<body>
+<main>
+  <header class="intro">
+    <h1>How AI writes</h1>
+    <p class="byline">Prepared for Fountain Valley School by Terence Parr &rsquo;82</p>
+    <p>To get the most from AI, we have to form a mental model of how it behaves, like any other tool. AI&rsquo;s most obvious quirk is that it can hallucinate or, at the very least, can give different results for the same prompt. Paraphrasing AI researcher Andrej Karpathy, AI is always dreaming but sometimes it&rsquo;s useful. The first step towards effective AI use is understanding why it &ldquo;dreams&rdquo; so that we can counteract or even take advantage of it.</p>
+    <p>You also might have noticed that AI is much weaker and slower when generating text (or images) than it is at consuming and understanding information. That&rsquo;s because AI reads everything we give it all at once, sort of like a human looking at an image, but it replies one word at a time without backing up to make corrections. Putting together the dreaming and reading-vs-generating nature of AI explains most of its behavior.</p>
+    <p>To help visualize this, take a look at the enclosed animation I built for you (with AI&rsquo;s help) for a simplified and idealized AI reading and generating text. From the same phrase prefix, you&rsquo;ll see that the randomness inherent in the model yields different complete sentences. Below the animation, you&rsquo;ll find some more details to lock in this mental model.</p>
+  </header>
+  <div class="stage">
+    <svg id="scene" viewBox="0 0 1000 640" role="img" aria-label="The whole sentence sinks into the wide mouth of a glass funnel at once. Activity flows down through a narrowing neural network into a lower chamber with a bar chart of possible next words, a box sweeps across and picks one, and the picked word rides a pneumatic tube back up to the end of the sentence.">
+      <defs>
+        <radialGradient id="bgGrad" cx="47%" cy="40%" r="80%">
+          <stop offset="0" stop-color="#1c2347"/><stop offset=".55" stop-color="#10142b"/><stop offset="1" stop-color="#070914"/>
+        </radialGradient>
+        <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="13" cy="13" r="1.3" fill="#ffffff" fill-opacity=".09"/></pattern>
+        <pattern id="dotsBright" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="13" cy="13" r="1.6" fill="#bcd4ff" fill-opacity=".2"/></pattern>
+        <linearGradient id="glassFill" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#ffffff" stop-opacity=".13"/><stop offset=".18" stop-color="#ffffff" stop-opacity=".03"/>
+          <stop offset=".8" stop-color="#9fd8ff" stop-opacity=".025"/><stop offset="1" stop-color="#bfe3ff" stop-opacity=".1"/>
+        </linearGradient>
+        <linearGradient id="rimGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".3" stop-color="#ffffff" stop-opacity=".35"/><stop offset=".65" stop-color="#bfe3ff" stop-opacity=".22"/><stop offset="1" stop-color="#ffffff" stop-opacity=".7"/>
+        </linearGradient>
+        <linearGradient id="baseGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5275"/><stop offset="1" stop-color="#1b1f35"/></linearGradient>
+        <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#aeb8dc"/><stop offset=".45" stop-color="#565f88"/><stop offset="1" stop-color="#252a47"/></linearGradient>
+        <linearGradient id="metalH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#aeb8dc"/><stop offset=".45" stop-color="#565f88"/><stop offset="1" stop-color="#252a47"/></linearGradient>
+        <linearGradient id="sheenGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="slotGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ec5ff" stop-opacity="0"/><stop offset="1" stop-color="#9ec5ff" stop-opacity=".5"/></linearGradient>
+        <radialGradient id="floorGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff9a5c" stop-opacity=".2"/><stop offset="1" stop-color="#ff9a5c" stop-opacity="0"/></radialGradient>
+        <!-- the vessel: a wide hopper that tapers to a waist, then opens into a lower chamber -->
+        <path id="vessel" d="M 70 106 V 160 C 70 225 320 275 320 345 C 320 358 110 352 110 398 V 572 Q 110 612 150 612 H 790 Q 830 612 830 572 V 398 C 830 352 620 358 620 345 C 620 275 870 225 870 160 V 106 Z"/>
+        <clipPath id="bodyClip"><use href="#vessel"/></clipPath>
+        <mask id="innerLine" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="800">
+          <use href="#vessel" fill="none" stroke="#fff" stroke-width="19"/>
+          <use href="#vessel" fill="none" stroke="#000" stroke-width="16.5"/>
+        </mask>
+        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <filter id="blur6" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+        <filter id="blur2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.2"/></filter>
+        <filter id="blur10" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+        <path id="tubePath" d="M 830 566 H 905 Q 950 566 950 521 V 101 Q 950 56 905 56 H 898"/>
+        <mask id="tubeEdgeMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="800">
+          <use href="#tubePath" stroke="#fff" stroke-width="46" fill="none"/>
+          <use href="#tubePath" stroke="#000" stroke-width="40" fill="none"/>
+        </mask>
+      </defs>
+
+      <rect width="1000" height="800" fill="url(#bgGrad)"/>
+      <rect width="1000" height="800" fill="url(#dots)"/>
+
+      <!-- refraction: the backdrop seen through the glass is magnified -->
+      <g clip-path="url(#bodyClip)">
+        <g transform="translate(470 360) scale(1.09) translate(-466 -356)">
+          <rect x="20" y="60" width="900" height="720" fill="url(#bgGrad)"/>
+        </g>
+      </g>
+
+      <!-- tube (back) -->
+      <use href="#tubePath" stroke="#ffffff" stroke-opacity=".05" stroke-width="42" fill="none"/>
+
+      <!-- stand -->
+      <rect x="150" y="612" width="640" height="14" rx="5" fill="url(#baseGrad)"/>
+      <rect x="166" y="612" width="608" height="2" fill="#fff" opacity=".2"/>
+
+      <use href="#vessel" fill="url(#glassFill)"/>
+      <g id="mesh" clip-path="url(#bodyClip)"></g>
+      <g id="cols"></g>
+      <g id="sel"></g>
+
+      <!-- glass, front layers: thick walls, streaks, highlights -->
+      <g clip-path="url(#bodyClip)" pointer-events="none">
+        <g id="sheen" transform="translate(-600 0)"></g>
+        <!-- wall thickness: a soft band just inside the outline, and a fine inner edge -->
+        <use href="#vessel" fill="none" stroke="#dcecff" stroke-opacity=".1" stroke-width="18"/>
+        <rect width="1000" height="800" fill="#ffffff" fill-opacity=".34" mask="url(#innerLine)"/>
+      </g>
+      <use id="rim" href="#vessel" fill="none" stroke="url(#rimGrad)" stroke-width="2.6" stroke-linejoin="round"/>
+      <!-- highlights that follow the curved walls -->
+      <g clip-path="url(#bodyClip)" pointer-events="none" filter="url(#blur2)">
+      </g>
+      <!-- metal clamp at the waist -->
+      <rect x="306" y="338" width="328" height="15" rx="5" fill="url(#metal)" opacity=".9"/>
+      <rect x="306" y="340" width="328" height="2" fill="#fff" opacity=".45"/>
+      <rect x="296" y="334" width="14" height="23" rx="4" fill="url(#metal)"/>
+      <rect x="630" y="334" width="14" height="23" rx="4" fill="url(#metal)"/>
+
+      <!-- thick glass lip around the mouth, with the wide intake slot -->
+      <rect x="104" y="80" width="732" height="18" fill="url(#slotGrad)" opacity=".35"/>
+      <rect x="56" y="93" width="828" height="16" rx="8" fill="#ffffff" fill-opacity=".1" stroke="url(#rimGrad)" stroke-width="2"/>
+      <path d="M 70 97 H 420" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round" filter="url(#blur2)"/>
+      <rect id="slot" x="100" y="97" width="740" height="8" rx="4" fill="#0a0d1b" fill-opacity=".75" stroke="#cfe2ff" stroke-opacity=".75" stroke-width="1.4"/>
+
+      <g id="trails" filter="url(#glow)"></g>
+      <g id="ghost"></g>
+      <g id="tiles"></g>
+      <g id="emit"></g>
+
+      <!-- pneumatic tube (front): glass edges, metal couplings, end fittings -->
+      <rect width="1000" height="800" fill="#ffffff" fill-opacity=".42" mask="url(#tubeEdgeMask)" pointer-events="none"/>
+      <path d="M 912 555 Q 938 552 939 524 V 104" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2.5" stroke-linecap="round" filter="url(#blur2)" pointer-events="none"/>
+      <g pointer-events="none">
+        <rect x="924" y="440" width="52" height="11" rx="3" fill="url(#metal)"/><rect x="924" y="442" width="52" height="1.6" fill="#fff" opacity=".5"/>
+        <rect x="924" y="310" width="52" height="11" rx="3" fill="url(#metal)"/><rect x="924" y="312" width="52" height="1.6" fill="#fff" opacity=".5"/>
+        <rect x="924" y="180" width="52" height="11" rx="3" fill="url(#metal)"/><rect x="924" y="182" width="52" height="1.6" fill="#fff" opacity=".5"/>
+        <rect x="826" y="540" width="13" height="52" rx="3" fill="url(#metalH)"/>
+        <rect x="868" y="540" width="11" height="52" rx="3" fill="url(#metalH)"/>
+        <rect x="888" y="30" width="13" height="52" rx="3" fill="url(#metalH)"/>
+      </g>
+    </svg>
+    <ol class="steps" id="steps" aria-label="Steps for each new word">
+      <li>Read in</li><li>Think</li><li>Pick</li><li>Append</li>
+    </ol>
+  </div>
+
+  <div class="controls">
+    <button class="ctl primary" id="playBtn" type="button">❚❚ Pause</button>
+    <button class="ctl" id="subBtn" type="button">Next step ›</button>
+    <button class="ctl" id="stepBtn" type="button">Next word ⏭</button>
+    <button class="ctl" id="againBtn" type="button">↻ Run again</button>
+    <label class="loop" for="loop"><input id="loop" type="checkbox" checked> Keep running</label>
+    <label class="speed" for="speed">Speed <input id="speed" type="range" min="0.25" max="2.5" step="0.25" value="1"><output id="speedOut">1×</output></label>
+  </div>
+  <div class="legend"><span><i class="sw you"></i>your words</span><span><i class="sw ai"></i>the AI's words</span></div>
+
+  <section class="traits" aria-label="What each step means for you">
+    <article class="trait">
+      <span class="pill">Read in</span>
+      <h2>It reads everything at once</h2>
+      <p>Your whole prompt, plus everything it has written so far, goes in together every time, and each word can affect every other. That&rsquo;s why it&rsquo;s good at analyzing, summarizing, and critiquing text you give it. Your words steer everything it writes.</p>
+      <p class="tip"><b>Tip:</b> give it context, an example, and the format you want. Paste in the material you want it to work from.</p>
+    </article>
+    <article class="trait">
+      <span class="pill">Think</span>
+      <h2>It predicts likely next words</h2>
+      <p>From its training, the model learned which words tend to follow which. For each next word, it works out how likely every word it knows is to come next. The bars show those likelihoods. They measure what sounds likely, not what&rsquo;s true.</p>
+      <p class="tip"><b>Tip:</b> it&rsquo;s strongest on topics people write about a lot, and weakest on rare facts, exact numbers, quotes, and sources. Check those.</p>
+    </article>
+    <article class="trait">
+      <span class="pill">Pick</span>
+      <h2>It picks with some chance</h2>
+      <p>The model doesn&rsquo;t always pick the most likely word (tallest bar). It picks at random, with taller bars more likely to win. Press <b>Run again</b> and watch the same start turn into different sentences.</p>
+      <p class="tip"><b>Tip:</b> ask twice or regenerate. If the answers disagree, don&rsquo;t trust either one yet.</p>
+    </article>
+    <article class="trait">
+      <span class="pill">Append</span>
+      <h2>It writes one word at a time, with no going back</h2>
+      <p>Each picked word joins the text and goes back in, and every later word has to fit with it. Like an improv troupe, it builds on whatever was said, even a mistake. One unlucky or wrong-but-plausible word gets followed by smooth, confident words that fit it. That&rsquo;s how AI hallucinates.</p>
+      <p class="tip"><b>Tip:</b> a confident tone isn&rsquo;t evidence. If it goes off track, start fresh instead of arguing. For hard problems, ask it to work step by step before it answers.</p>
+    </article>
+  </section>
+
+  <section class="history" aria-live="polite">
+    <h2>Finished runs</h2>
+    <ol id="historyList"></ol>
+    <p class="empty" id="historyEmpty">Each finished sentence lands here, so you can compare runs.</p>
+  </section>
+</main>
+
+<script>
+(() => {
+const NS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+const svg = $('scene');
+function el(tag, attrs, parent){
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+/* ---------------- the scripted "model" ----------------
+   Next-word choices depend on the words so far (looked up by the last 3, 2, then 1 words),
+   so every pick changes what comes next. */
+const PROMPT = 'I was hungry so I'.split(' ');
+const FOOD_END = [['.',.5],['and',.32],['with',.18]];
+const SHORT_END = [['.',.62],['and',.38]];
+const PEOPLE_END = [['.',.72],['and',.28]];
+const PLACE_END = [['.',.42],['and',.36],['to',.22]];
+const ASK_FOR = [['food',.42],['a',.34],['some',.24]];
+const ASK_TO = [['cook',.56],['help',.44]];
+const M = {
+  'so I': [['ate',.38],['made',.26],['went',.2],['asked',.16]],
+  'I ate': [['some',.38],['a',.3],['an',.18],['everything',.14]],
+  'ate some': [['bread',.36],['rice',.3],['fruit',.2],['soup',.14]],
+  'ate a': [['banana',.34],['sandwich',.28],['snack',.22],['big',.16]],
+  'ate an': [['apple',.55],['egg',.3],['orange',.15]],
+  'ate everything': [['.',.45],['in',.35],['on',.2]],
+  'everything in': [['sight',.55],['the',.45]],
+  'in the': [['kitchen',.5],['fridge',.35],['house',.15]],
+  'everything on': [['my',.7],['the',.3]],
+  'on my': [['plate',.8],['table',.2]],
+  'on the': [['table',.65],['plate',.35]],
+  'my plate': SHORT_END, 'the plate': SHORT_END,
+  'I made': [['some',.34],['a',.3],['dinner',.2],['breakfast',.16]],
+  'made some': [['soup',.34],['rice',.28],['eggs',.22],['tea',.16]],
+  'made a': [['sandwich',.4],['snack',.26],['salad',.2],['big',.14]],
+  'a big': [['meal',.5],['bowl',.3],['plate',.2]],
+  'bowl': [['of',.85],['.',.15]],
+  'plate': [['of',.85],['.',.15]],
+  'of': [['rice',.4],['soup',.28],['noodles',.2],['fruit',.12]],
+  'dinner': [['.',.4],['for',.35],['and',.25]],
+  'breakfast': [['.',.4],['for',.35],['and',.25]],
+  'dinner for': [['my',.5],['everyone',.3],['myself',.2]],
+  'breakfast for': [['my',.5],['everyone',.3],['myself',.2]],
+  'for my': [['family',.5],['friends',.3],['sister',.2]],
+  'I asked': [['my',.5],['for',.32],['a',.18]],
+  'asked my': [['mom',.36],['dad',.3],['friend',.2],['sister',.14]],
+  'asked a': [['friend',.6],['neighbor',.4]],
+  'asked my mom': [['for',.55],['to',.45]], 'asked my dad': [['for',.55],['to',.45]],
+  'asked my friend': [['for',.55],['to',.45]], 'asked my sister': [['for',.55],['to',.45]],
+  'a friend': PEOPLE_END,
+  'asked a friend': [['for',.55],['to',.45]], 'asked a neighbor': [['for',.55],['to',.45]],
+  'mom for': ASK_FOR, 'dad for': ASK_FOR, 'friend for': ASK_FOR, 'sister for': ASK_FOR, 'neighbor for': ASK_FOR, 'asked for': ASK_FOR,
+  'mom to': ASK_TO, 'dad to': ASK_TO, 'friend to': ASK_TO, 'sister to': ASK_TO, 'neighbor to': ASK_TO,
+  'for a': [['snack',.5],['sandwich',.3],['banana',.2]],
+  'for some': [['food',.4],['bread',.3],['fruit',.3]],
+  'cook': [['dinner',.4],['something',.35],['.',.25]],
+  'help': [['.',.6],['me',.4]],
+  'me': [['.',.7],['cook',.3]],
+  'I went': [['to',.4],['home',.25],['out',.2],['looking',.15]],
+  'went to': [['the',.5],['a',.3],['eat',.2]],
+  'to the': [['kitchen',.45],['market',.3],['fridge',.25]],
+  'to a': [['restaurant',.4],['cafe',.3],['market',.3]],
+  'to': [['eat',.5],['cook',.3],['find',.2]],
+  'to eat': [['something',.4],['lunch',.3],['.',.3]],
+  'eat': [['something',.4],['lunch',.3],['.',.3]],
+  'find': [['food',.5],['something',.3],['a',.2]],
+  'home': [['.',.4],['and',.35],['to',.25]],
+  'home to': [['eat',.6],['cook',.4]],
+  'went out': [['to',.5],['for',.3],['.',.2]],
+  'out to': [['eat',.6],['the',.4]],
+  'out for': [['food',.4],['lunch',.3],['a',.3]],
+  'went looking': [['for',.9],['.',.1]],
+  'looking for': [['food',.5],['snacks',.3],['something',.2]],
+  'and': [['felt',.38],['then',.24],['went',.2],['drank',.18]],
+  'and then': [['slept',.4],['rested',.25],['smiled',.2],['napped',.15]],
+  'slept': [['.',.88],['again',.12]], 'rested': [['.',.88],['again',.12]],
+  'smiled': [['.',.88],['again',.12]], 'napped': [['.',.88],['again',.12]],
+  'again': [['.',1]],
+  'felt': [['better',.5],['full',.3],['sleepy',.2]],
+  'better': [['.',.75],['again',.25]], 'full': [['.',1]], 'sleepy': [['.',.8],['and',.2]],
+  'and went': [['to',.6],['back',.25],['outside',.15]],
+  'went back': [['to',.7],['home',.3]],
+  'back to': [['work',.4],['bed',.3],['school',.3]],
+  'work': [['.',1]], 'bed': [['.',1]], 'school': [['.',1]],
+  'outside': [['.',.6],['to',.4]],
+  'drank': [['water',.5],['some',.3],['tea',.2]],
+  'drank some': [['water',.5],['milk',.3],['tea',.2]],
+  'water': SHORT_END, 'milk': SHORT_END, 'tea': SHORT_END,
+  'with': [['my',.45],['a',.3],['some',.25]],
+  'with my': [['family',.45],['friends',.35],['brother',.2]],
+  'with a': [['friend',.4],['spoon',.35],['smile',.25]],
+  'with some': [['water',.5],['tea',.3],['friends',.2]],
+  'a': [['snack',.5],['sandwich',.3],['banana',.2]],
+  'some': [['food',.5],['bread',.3],['fruit',.2]],
+  'the': [['kitchen',.5],['market',.3],['table',.2]],
+  'my': [['family',.5],['friends',.5]],
+  'sight': SHORT_END, 'house': SHORT_END, 'table': SHORT_END, 'fridge': SHORT_END,
+  'kitchen': PLACE_END, 'market': PLACE_END, 'restaurant': PLACE_END, 'cafe': PLACE_END,
+};
+['bread','rice','fruit','soup','banana','sandwich','snack','salad','meal','apple','egg','orange','noodles','eggs','lunch','food','snacks','something']
+  .forEach(w => M[w] = FOOD_END);
+['family','friends','brother','sister','everyone','myself','friend','spoon','smile','mom','dad','neighbor'].forEach(w => { if(!M[w]) M[w] = PEOPLE_END; });
+
+function nextChoices(ctx){
+  if (ctx.length >= 22) return [['.',1]];
+  for (const n of [3,2,1]){
+    if (ctx.length < n) continue;
+    const key = ctx.slice(-n).join(' ');
+    if (M[key]){
+      let d = M[key];
+      // long sentences stop adding "and ..." / "with ..." so they wrap up naturally
+      if (ctx.length >= 11){
+        const kept = d.filter(([w]) => w !== 'and' && w !== 'with');
+        if (kept.length && kept.length < d.length){
+          const t = kept.reduce((a, [, p]) => a + p, 0);
+          d = kept.map(([w, p]) => [w, Math.round(p/t*100)/100]);
+        }
+      }
+      return d;
+    }
+  }
+  return [['.',1]];
+}
+function sample(dist){
+  let r = Math.random(), acc = 0;
+  for (let i=0;i<dist.length;i++){ acc += dist[i][1]; if (r < acc) return i; }
+  return dist.length-1;
+}
+
+// keep runs short so the sentence always fits on one line
+function choices(ctx){
+  let d = nextChoices(ctx);
+  const g = ctx.length - PROMPT.length;
+  const renorm = k => { const t = k.reduce((a, [, p]) => a + p, 0); return k.map(([w, p]) => [w, Math.round(p/t*100)/100]); };
+  const has = w => d.some(([x]) => x === w);
+  const W = ctx.reduce((t, w) => t + tileW(w) + TILE_GAP, 0);   // row width so far
+  if ((g >= 6 || W > 590) && has('.')) return [['.', 1]];
+  if (g >= 2 || W > 430){
+    const kept = d.filter(([w]) => w !== 'and' && w !== 'with');
+    if (kept.length && kept.length < d.length) d = renorm(kept);
+  }
+  if (g >= 4 && has('.')){
+    const kept = d.filter(([w]) => !['to','for','in','on','again','of'].includes(w));
+    if (kept.length && kept.length < d.length) d = renorm(kept);
+  }
+  if (g >= 9) return [['.', 1]];
+  return d;
+}
+
+/* ---------------- virtual clock + tweens ---------------- */
+let vt = 0, playing = true, speed = 1, gen = 0, vdtNow = 0;
+let tweens = [];
+const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tween(dur, fn, ease){ ease = ease || (x=>x); return new Promise(res => tweens.push({s:vt, d:Math.max(1,dur), fn, ease, res})); }
+const wait = d => tween(d, ()=>{});
+const easeInOut = t => t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
+const easeOut = t => 1-Math.pow(1-t,3);
+const lerp = (a,b,t) => a+(b-a)*t;
+const clamp01 = t => Math.max(0, Math.min(1, t));
+const qb = (p0,c,p2,t) => ({x:(1-t)*(1-t)*p0.x+2*(1-t)*t*c.x+t*t*p2.x, y:(1-t)*(1-t)*p0.y+2*(1-t)*t*c.y+t*t*p2.y});
+function hash01(str, k){ let h = 2166136261 ^ k*16777619; for (const ch of str){ h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); h ^= h >>> 13; } h = Math.imul(h ^ (h >>> 15), 2246822507); return ((h ^ (h >>> 13)) >>> 0) / 4294967296; }
+function normalize(a){ const s = a.reduce((x,y)=>x+y,0) || 1; return a.map(v=>v/s); }
+
+/* ---------------- layers + constants ---------------- */
+const L = {tiles:$('tiles'), ghost:$('ghost'), emit:$('emit'), trails:$('trails'), cols:$('cols'), sel:$('sel'), mesh:$('mesh')};
+const BLUE = '#7aa7ff', ORANGE = '#ff9259';
+const COLORS = ['#ffbe5c','#4fd8c8','#b99cff','#ff8fc2'];
+const STOP_COLOR = '#d6dcea', OTHER_COLOR = '#6f7899';
+const ROW_Y = 56, ROW_X0 = 70, ROW_RIGHT = 880, TILE_GAP = 5;
+const CX = 470;
+const LAYERS = [{y:150, n:19, gap:40}, {y:208, n:13, gap:44}, {y:266, n:9, gap:48}, {y:324, n:5, gap:56}];
+const IN_W = 18*40 + 30;
+const BASE_Y = 540, BAR_MAXH = 128, BAR_W = 58, COL_DX = 130, LABEL_Y = 572, FAN_Y = 380;
+const NOZZLE = {x:832, y:566}, TUBE_END = {x:898, y:56};
+const tubePath = $('tubePath'), TUBE_LEN = tubePath.getTotalLength();
+
+const meas = el('text', {class:'tileText', x:-2000, y:-2000}, svg);
+function textW(s){ meas.textContent = s; return meas.getComputedTextLength(); }
+const tileW = word => Math.max(30, textW(word) + 22);
+
+/* ---------------- tiles ---------------- */
+function makeTile(word, kind, parent){
+  const col = kind === 'prompt' ? BLUE : ORANGE;
+  const w = tileW(word);
+  const g = el('g', {opacity:0}, parent);
+  const glow = el('rect', {x:-w/2-4, y:-22, width:w+8, height:44, rx:13, fill:col, opacity:0, filter:'url(#blur6)'}, g);
+  el('rect', {x:-w/2, y:-18, width:w, height:36, rx:10, fill:col, 'fill-opacity':.24, stroke:col, 'stroke-width':1.5}, g);
+  el('rect', {x:-w/2+4, y:-15, width:w-8, height:11, rx:5.5, fill:'#fff', opacity:.13}, g);
+  const t = el('text', {class:'tileText', 'text-anchor':'middle', y:7}, g); t.textContent = word;
+  const cap = el('rect', {x:-w/2-9, y:-22, width:w+18, height:44, rx:22, fill:'#fff', 'fill-opacity':.1, stroke:'#fff', 'stroke-opacity':.8, 'stroke-width':1.6, opacity:0}, g);
+  return {g, w, word, kind, col, x:0, y:0, s:1, sy:1, r:0, o:1, glowV:0, glowEl:glow, by:0, cap, capO:0};
+}
+function drawTile(t){
+  t.g.setAttribute('transform', `translate(${t.x.toFixed(1)} ${t.y.toFixed(1)}) rotate(${t.r.toFixed(1)}) scale(${t.s.toFixed(3)} ${(t.s*t.sy).toFixed(3)})`);
+  t.g.setAttribute('opacity', t.o.toFixed(3));
+  t.glowEl.setAttribute('opacity', clamp01(t.glowV).toFixed(3));
+  t.cap.setAttribute('opacity', clamp01(t.capO).toFixed(3));
+}
+let liveTiles = new Set();
+function layout(tiles){ let x = ROW_X0; return tiles.map(t => { const c = {x: x + t.w/2, y: ROW_Y}; x += t.w + TILE_GAP; return c; }); }
+
+/* ---------------- particles ---------------- */
+let parts = [];
+function spawn(x, y, col, r, life){
+  if (vdtNow <= 0 || reduceMotion) return;
+  const c = el('circle', {cx:x.toFixed(1), cy:y.toFixed(1), r, fill:col}, L.trails);
+  parts.push({c, born:vt, life, r});
+}
+
+/* ---------------- neural network: rows of neurons, wide at the top, each wired to the row below ---------------- */
+const net = {nodes:[], links:[], kick:0, emb:0, front:-999};
+LAYERS.forEach((Ly, li) => {
+  Ly.nodes = [];
+  for (let k=0;k<Ly.n;k++){ const n = {x:CX + (k - (Ly.n-1)/2)*Ly.gap, y:Ly.y, li, k}; Ly.nodes.push(n); net.nodes.push(n); }
+});
+for (let li=0; li<LAYERS.length-1; li++){
+  for (const a of LAYERS[li].nodes) for (const b of LAYERS[li+1].nodes){
+    const w = .2 + Math.random()*.8;
+    net.links.push({a, b, w, e: el('line', {x1:a.x, y1:a.y, x2:b.x, y2:b.y, stroke:'#9ec5ff', 'stroke-width':(.5 + w*.7).toFixed(2), opacity:.05}, L.mesh)});
+  }
+}
+const inBar = el('rect', {x:CX-IN_W/2, y:LAYERS[0].y-16, width:IN_W, height:32, rx:16, fill:'#cfe2ff', opacity:0, filter:'url(#blur6)'}, L.mesh);
+net.nodes.forEach(n => {
+  n.halo = el('circle', {cx:n.x, cy:n.y, r:13, fill:'#9ec5ff', opacity:0, filter:'url(#blur6)'}, L.mesh);
+  n.e = el('circle', {cx:n.x, cy:n.y, r:7, fill:'#141a36', stroke:'#9ec5ff', 'stroke-opacity':.55, 'stroke-width':1.5}, L.mesh);
+});
+LAYERS[0].nodes.forEach(n => {
+  n.embHalo = el('circle', {cx:n.x, cy:n.y, r:15, fill:'#fff', opacity:0, filter:'url(#blur6)'}, L.mesh);
+  n.embDot = el('circle', {cx:n.x, cy:n.y, r:8.5, fill:'#fff', opacity:0, stroke:'#fff', 'stroke-width':1.2, 'stroke-opacity':.8}, L.mesh);
+});
+const LAST = LAYERS[LAYERS.length-1].nodes;
+el('text', {class:'headText', transform:`translate(108 ${BASE_Y - BAR_MAXH/2}) rotate(-90)`, 'text-anchor':'middle', id:'axisLabel', opacity:0}, L.sel).textContent = 'LIKELIHOOD';
+const axisLabel = $('axisLabel');
+
+/* ---------------- candidate columns (a bar chart) ---------------- */
+let cols = [], allCols = [], barScale = BAR_MAXH;
+function makeCols(dist, other){
+  // the model scores every word it knows; the few shown are just the most likely ones
+  const list = dist.map(([w, p]) => [w, p*(1-other), false]).concat([['all other words', other, true]]);
+  const n = list.length;
+  barScale = BAR_MAXH / Math.max(.5, ...list.map(x => x[1]));   // tallest bar fills most of the chart
+  cols = list.map(([w, p, isOther], i) => {
+    const col = isOther ? OTHER_COLOR : w === '.' ? STOP_COLOR : COLORS[i % COLORS.length];
+    const x = CX + (i - (n-1)/2)*COL_DX;
+    const g = el('g', {transform:`translate(${x} 0)`, opacity:0}, L.cols);
+    const fan = LAST.map(nd => el('line', {x1:nd.x - x, y1:nd.y + 7, x2:0, y2:FAN_Y, stroke:col, 'stroke-width':1.2, opacity:.12}, g));
+    const hlEl = el('rect', {x:-60, y:FAN_Y+6, width:120, height:BASE_Y + 56 - FAN_Y - 6, rx:14, fill:col, 'fill-opacity':0, stroke:col, 'stroke-opacity':0, 'stroke-width':2}, g);
+    el('rect', {x:-BAR_W/2, y:BASE_Y-BAR_MAXH, width:BAR_W, height:BAR_MAXH, rx:10, fill:'#fff', 'fill-opacity':.04}, g);
+    const bar = el('rect', {x:-BAR_W/2, y:BASE_Y, width:BAR_W, height:0, rx:9, fill:col}, g);
+    const barHi = el('rect', {x:-BAR_W/2+5, y:BASE_Y, width:9, height:0, rx:4.5, fill:'#fff', opacity:0}, g);
+    const pct = el('text', {class:'pctText', x:0, y:BASE_Y-8, 'text-anchor':'middle'}, g);
+    const label = el('text', {class:isOther ? 'rowTextSmall' : 'rowText', x:0, y:LABEL_Y, 'text-anchor':'middle'}, g); label.textContent = w;
+    const c = {g, fan, hlEl, bar, barHi, pct, label, word:w, col, final:p, other:isOther, x, p:0, pv:0, pt:0, o:0, ot:0, hl:0, hlt:0, flash:0, labelO:1};
+    allCols.push(c);
+    return c;
+  });
+}
+const selG = el('g', {opacity:0}, L.sel);
+el('rect', {x:-64, y:FAN_Y+2, width:128, height:BASE_Y + 64 - FAN_Y - 2, rx:17, fill:'none', stroke:'#fff', 'stroke-width':8, opacity:.25, filter:'url(#blur6)'}, selG);
+el('rect', {x:-62, y:FAN_Y+4, width:124, height:BASE_Y + 60 - FAN_Y - 4, rx:16, fill:'#fff', 'fill-opacity':.06, stroke:'#fff', 'stroke-width':3}, selG);
+let selX = CX, selTarget = CX, selO = 0, selOt = 0, spinning = false, picked = null, selCol = null, axisO = 0;
+
+/* ---------------- story beats ---------------- */
+let loopOn = true;
+let sentence = [], done = false, stepMode = null, lap = 0;
+const sheen = $('sheen'), rim = $('rim'), slot = $('slot');
+const stepEls = [...document.querySelectorAll('#steps li')];
+function setStep(k){ stepEls.forEach((e, i) => e.classList.toggle('on', i === k)); }
+async function stepEnd(){
+  if (stepMode === 'step'){ stepMode = null; setPlaying(false); await wait(1); return; }
+  await wait(lap === 0 ? 1000 : lap === 1 ? 500 : lap === 2 ? 250 : 120);
+}
+function sweepSheen(f){ return tween(1100*f, e => sheen.setAttribute('transform', `translate(${lerp(-260, 1050, e).toFixed(1)} 0)`), easeInOut); }
+function rimFlash(){ tween(700, e => rim.setAttribute('stroke-width', (2.6 + 2.2*Math.sin(Math.PI*e)).toFixed(2))); }
+
+// Step 1: the whole sentence sinks through the lid in one piece and spreads across the input neurons
+async function readIn(f){
+  const old = allCols;
+  old.forEach(c => { c.ot = 0; c.pt = 0; c.hlt = 0; });
+  picked = null; cols = [];
+  (async () => { await wait(350*f); old.forEach(c => c.g.remove()); allCols = allCols.filter(c => !old.includes(c)); })();
+  const first = sentence[0], last = sentence[sentence.length-1];
+  const x0 = first.x - first.w/2, rw = (last.x + last.w/2) - x0;
+  const inL = CX - IN_W/2;
+  const ghosts = sentence.map(t => { const c = makeTile(t.word, t.kind, L.ghost); liveTiles.add(c); c.x = t.x; c.y = t.y; c.glowV = .6; c.tx = inL + ((t.x - x0)/rw)*IN_W; c.src = t; return c; });
+  tween(500*f, e => { sentence.forEach(t => t.glowV = Math.sin(Math.PI*e)*.9); });
+  tween(900*f, e => slot.setAttribute('stroke-opacity', (.75 + .25*Math.sin(Math.PI*e)).toFixed(2)));
+  const yIn = LAYERS[0].y;
+  await tween(1150*f, e => {
+    ghosts.forEach(c => {
+      c.y = lerp(ROW_Y, yIn, e);
+      c.x = lerp(c.src.x, c.tx, Math.pow(e, 1.4));
+      const q = clamp01((e - .55)/.45);
+      c.sy = lerp(1, .12, q); c.s = lerp(1, 1.12, q); c.o = 1 - q*q; c.glowV = .6 + q*.4;
+      if (Math.random() < .5) spawn(c.x + (Math.random()-.5)*c.w, c.y - 14 - Math.random()*16, c.col, 1.5 + Math.random()*2, 420);
+    });
+  }, easeInOut);
+  ghosts.forEach(c => { liveTiles.delete(c); c.g.remove(); });
+  // every input neuron lights at the same moment, tinted by the word above it
+  const edges = sentence.map(t => inL + ((t.x + t.w/2 + TILE_GAP/2 - x0)/rw)*IN_W);
+  LAYERS[0].nodes.forEach(n => {
+    let wi = edges.findIndex(ed => n.x <= ed); if (wi < 0) wi = sentence.length-1;
+    const w = sentence[wi].word.toLowerCase();
+    const c = `hsl(${Math.round(hash01(w, n.k % 5 + 1)*360)} 85% ${Math.round(50 + hash01(w, n.k % 5 + 11)*22)}%)`;
+    n.embDot.setAttribute('fill', c); n.embHalo.setAttribute('fill', c);
+  });
+  net.emb = 1; net.kick = 1;
+  await wait(450*f);
+}
+// Step 2: activity flows down through the network and ends as a likelihood for each possible next word
+async function think(dist, f, key){
+  rimFlash(); sweepSheen(f);
+  await tween(1350*Math.max(.6, f), e => { net.front = lerp(LAYERS[0].y - 30, FAN_Y + 30, e); }, easeInOut);
+  net.front = -999;
+  const other = .01 + Math.round(hash01(key, 7)*3)/100;
+  makeCols(dist, other);
+  await Promise.all(cols.map((c, i) => (async () => { await wait(i*110*f); c.ot = 1; c.pt = c.final; })()));
+  await wait(900*f);
+}
+// Step 3: a lit box sweeps across the chart, wraps around, and slows to a stop; taller bars hold it longer
+async function spin(pick, f){
+  const nReal = cols.filter(c => !c.other).length;
+  const ps = normalize(cols.map(c => c.other ? c.final*2 : .5/nReal + .5*Math.max(.001, c.final)));
+  const cum = [0]; ps.forEach(p => cum.push(cum[cum.length-1] + p));
+  const laps = nReal === 1 ? 0 : (lap < 2 ? 2 : 1);
+  const end = laps + cum[pick] + ps[pick]*(.3 + .4*Math.random());
+  const at = u => { const fr = u - Math.floor(u); const i = cum.findIndex((c, j) => fr >= c && fr < cum[j+1]); return cols[i < 0 ? cols.length-1 : i]; };
+  spinning = true; selOt = 1;
+  selCol = at(0); selX = selTarget = selCol.x; selCol.flash = 1;
+  await tween(Math.max(1200, end*1500*Math.max(.65, f)), e => {
+    const c = at(end*e);
+    if (c !== selCol){ selCol = c; c.flash = 1; }
+    selTarget = c.x;
+  }, t => 1 - (1-t)*(1-t));
+  spinning = false;
+  picked = cols[pick];
+  cols.forEach(c => { c.hlt = c === picked ? 1 : 0; c.ot = c === picked ? 1 : .4; });
+  await wait(450*f);
+  selOt = 0;
+}
+// Step 4: the picked word rides the tube back up and joins the end of the sentence
+async function emit(col, f){
+  const t = makeTile(col.word, 'gen', L.emit); liveTiles.add(t);
+  const P0 = {x:col.x, y:LABEL_Y - 6};
+  t.x = P0.x; t.y = P0.y; t.glowV = 1; t.s = 1.1;
+  col.labelO = 0;
+  const dest = layout([...sentence, t])[sentence.length];
+  const C1 = {x:(P0.x + NOZZLE.x)/2, y:NOZZLE.y + 26}, C3 = {x:(TUBE_END.x + dest.x)/2, y:ROW_Y - 34};
+  const len = (a, c, b) => { let s = 0, prev = a; for (let i=1;i<=24;i++){ const q = qb(a, c, b, i/24); s += Math.hypot(q.x-prev.x, q.y-prev.y); prev = q; } return s; };
+  const LA = len(P0, C1, NOZZLE), LC = len(TUBE_END, C3, dest), total = LA + TUBE_LEN + LC;
+  await tween(Math.max(1000, 2100*f), e => {
+    const d = e*total;
+    if (d < LA){ const q = qb(P0, C1, NOZZLE, d/LA); t.x = q.x; t.y = q.y; t.r = 0; t.s = lerp(1.1, .78, d/LA); t.capO = clamp01((d/LA - .55)/.4); }
+    else if (d < LA + TUBE_LEN){
+      const l = d - LA, pt = tubePath.getPointAtLength(l), pt2 = tubePath.getPointAtLength(Math.min(TUBE_LEN, l+1.5));
+      let a = Math.atan2(pt2.y-pt.y, pt2.x-pt.x)*180/Math.PI; if (a > 90) a -= 360;
+      t.x = pt.x; t.y = pt.y; t.r = a >= -90 ? a : -180 - a; t.s = .78; t.capO = 1;
+    } else { const u = (d - LA - TUBE_LEN)/LC, q = qb(TUBE_END, C3, dest, u); t.x = q.x; t.y = q.y; t.r = 0; t.s = lerp(.78, 1, u); t.capO = 1 - clamp01(u*2.5); }
+    t.glowV = .6;
+    spawn(t.x + (Math.random()-.5)*10, t.y + (Math.random()-.5)*10, ORANGE, 1.6+Math.random()*2.4, 450);
+  }, t => t<.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2);
+  t.x = dest.x; t.y = dest.y; t.r = 0; t.s = 1; t.by = dest.y; t.capO = 0;
+  L.tiles.appendChild(t.g);
+  sentence.push(t);
+  tween(450*f, e => { t.glowV = .6*(1 - e); });
+}
+async function finale(){
+  const n = sentence.length;
+  await tween(900 + n*60, e => {
+    sentence.forEach((t, i) => {
+      const local = clamp01((e*(n*60+900) - i*60)/500);
+      t.y = t.by - 10*Math.sin(Math.PI*local); t.glowV = Math.sin(Math.PI*local)*.9;
+    });
+  });
+  addHistory(sentence.map(t => ({w:t.word, k:t.kind})));
+  done = true;
+  if (loopOn){
+    stepBtn.disabled = true; subBtn.disabled = true;
+    await wait(2600);
+    if (loopOn){ reset(); setPlaying(true); return; }
+  }
+  setPlaying(false);
+}
+async function run(){
+  const myGen = gen;
+  for (const w of PROMPT){
+    const t = makeTile(w, 'prompt', L.tiles); liveTiles.add(t);
+    sentence.push(t);
+    const p = layout(sentence)[sentence.length-1];
+    t.x = p.x; t.by = p.y; t.y = p.y - 20; t.o = 0;
+    tween(420, e => { t.y = lerp(p.y-20, p.y, e); t.o = e; }, easeOut);
+    await wait(170);
+  }
+  await wait(700);
+  lap = 0;
+  while (myGen === gen){
+    const ctx = sentence.map(t => t.word);
+    const dist = choices(ctx), key = ctx.join(' ');
+    const f = Math.max(.5, Math.pow(.88, lap));
+    setStep(0); await readIn(f); await stepEnd();
+    setStep(1); await think(dist, f, key); await stepEnd();
+    const pick = sample(dist);
+    setStep(2); await spin(pick, f); await stepEnd();
+    const word = cols[pick].word;
+    setStep(3); await emit(cols[pick], f);
+    lap++;
+    if (word === '.') break;
+    if (stepMode){ stepMode = null; setPlaying(false); await wait(1); } else await wait(lap === 1 ? 700 : 250);
+  }
+  allCols.forEach(c => { c.ot = 0; c.pt = 0; });
+  setStep(-1);
+  await finale();
+}
+
+/* ---------------- history ---------------- */
+function addHistory(words){
+  const li = document.createElement('li');
+  const p = document.createElement('span'); p.className = 'p';
+  const g = document.createElement('span'); g.className = 'g';
+  p.textContent = words.filter(x => x.k === 'prompt').map(x => x.w).join(' ');
+  g.textContent = ' ' + words.filter(x => x.k !== 'prompt').map(x => x.w).join(' ').replace(/ \.$/, '.');
+  li.append(p, g);
+  $('historyList').prepend(li);
+  $('historyEmpty').hidden = true;
+}
+
+/* ---------------- frame loop ---------------- */
+let lastT = performance.now();
+function frame(now){
+  const dt = Math.min(50, now - lastT); lastT = now;
+  vdtNow = playing ? dt*speed : 0;
+  vt += vdtNow;
+  const cur = tweens; tweens = [];
+  const keep = [];
+  for (const tw of cur){
+    const raw = Math.min(1, (vt - tw.s)/tw.d);
+    tw.fn(tw.ease(raw), raw);
+    if (raw >= 1) tw.res(); else keep.push(tw);
+  }
+  tweens = keep.concat(tweens);
+  const sd = vdtNow/1000;
+  if (sd > 0){
+    const steps = Math.ceil(sd/0.008), h = sd/steps;
+    for (const c of allCols){
+      for (let s=0;s<steps;s++){ const k = 150, d = 2*Math.sqrt(k)*.62; c.pv += (k*(c.pt - c.p) - d*c.pv)*h; c.p += c.pv*h; }
+      c.o += (c.ot - c.o)*Math.min(1, sd*9);
+      c.hl += (c.hlt - c.hl)*Math.min(1, sd*10);
+      if (c.flash) c.flash = Math.max(0, c.flash - sd*5);
+    }
+    selX += (selTarget - selX)*Math.min(1, sd*(spinning ? 22 : 12));
+    selO += (selOt - selO)*Math.min(1, sd*10);
+    net.kick = Math.max(0, net.kick - sd*1.6); net.emb = Math.max(0, net.emb - sd*.55);
+    const vis = cols.reduce((m, c) => Math.max(m, c.o), 0);
+    axisO += (vis - axisO)*Math.min(1, sd*10);
+  }
+  axisLabel.setAttribute('opacity', axisO.toFixed(3));
+  selG.setAttribute('transform', `translate(${selX.toFixed(1)} 0)`);
+  selG.setAttribute('opacity', selO.toFixed(3));
+  const fanB = Math.exp(-Math.pow(FAN_Y - 25 - net.front, 2)/(2*30*30));
+  for (const c of allCols){
+    const p = clamp01(c.p), h = Math.min(BAR_MAXH, p*barScale);
+    c.g.setAttribute('opacity', Math.max(0, c.o).toFixed(3));
+    c.bar.setAttribute('y', (BASE_Y - h).toFixed(1)); c.bar.setAttribute('height', h.toFixed(1));
+    c.barHi.setAttribute('y', (BASE_Y - h + 5).toFixed(1)); c.barHi.setAttribute('height', Math.max(0, h - 10).toFixed(1));
+    c.pct.setAttribute('y', (BASE_Y - h - 8).toFixed(1));
+    c.pct.textContent = Math.round(p*100) + '%';
+    c.hlEl.setAttribute('fill-opacity', (c.hl*.14 + c.flash*.18).toFixed(3));
+    c.hlEl.setAttribute('stroke-opacity', (c.hl*.9).toFixed(3));
+    c.label.setAttribute('opacity', c.labelO);
+    c.fan.forEach(ln => ln.setAttribute('opacity', (.14 + fanB*.7 + (c === picked ? .35 : 0)).toFixed(3)));
+  }
+  parts = parts.filter(pp => {
+    const a = (vt - pp.born)/pp.life;
+    if (a >= 1){ pp.c.remove(); return false; }
+    pp.c.setAttribute('opacity', ((1-a)*.85).toFixed(3));
+    pp.c.setAttribute('r', (pp.r*(1-a*.7)).toFixed(2));
+    return true;
+  });
+  inBar.setAttribute('opacity', (net.kick*.5).toFixed(3));
+  LAYERS[0].nodes.forEach(n => { n.embDot.setAttribute('opacity', net.emb.toFixed(3)); n.embHalo.setAttribute('opacity', (net.emb*.8).toFixed(3)); });
+  net.nodes.forEach(n => {
+    const d = n.y - net.front;
+    n.b = Math.exp(-(d*d)/(2*22*22));
+    n.halo.setAttribute('opacity', Math.min(.9, n.b*.85).toFixed(3));
+    n.e.setAttribute('fill', n.b > .35 ? '#dbe8ff' : '#141a36');
+    n.e.setAttribute('stroke-opacity', Math.min(1, .55 + n.b).toFixed(3));
+  });
+  net.links.forEach(l => {
+    const d = (l.a.y + l.b.y)/2 - net.front, b = Math.exp(-(d*d)/(2*28*28));
+    l.e.setAttribute('opacity', Math.min(.9, .035 + l.w*.05 + b*l.w*.7).toFixed(3));
+  });
+  liveTiles.forEach(t => { if (!t.g.isConnected) liveTiles.delete(t); else drawTile(t); });
+  requestAnimationFrame(frame);
+}
+
+/* ---------------- controls ---------------- */
+const playBtn = $('playBtn'), stepBtn = $('stepBtn'), subBtn = $('subBtn'), againBtn = $('againBtn');
+function setPlaying(v){
+  playing = v;
+  playBtn.textContent = done ? '▶ New run' : (v ? '❚❚ Pause' : '▶ Play');
+  stepBtn.disabled = done; subBtn.disabled = done;
+  againBtn.classList.toggle('nudge', done);
+}
+function reset(){
+  gen++; tweens = [];
+  ['tiles','ghost','emit','trails','cols'].forEach(k => L[k].replaceChildren());
+  liveTiles = new Set(); parts = []; cols = []; allCols = []; sentence = [];
+  picked = null; spinning = false; selO = selOt = 0; axisO = 0; done = false; stepMode = null; setStep(-1); net.front = -999; net.emb = 0; net.kick = 0;
+  sheen.setAttribute('transform', 'translate(-600 0)');
+  run();
+}
+playBtn.addEventListener('click', () => { if (done){ reset(); setPlaying(true); return; } stepMode = null; setPlaying(!playing); });
+stepBtn.addEventListener('click', () => { if (done) return; stepMode = 'word'; setPlaying(true); });
+subBtn.addEventListener('click', () => { if (done) return; stepMode = 'step'; setPlaying(true); });
+againBtn.addEventListener('click', () => { reset(); setPlaying(true); });
+$('loop').addEventListener('change', e => { loopOn = e.target.checked; if (loopOn && done && !playing){ reset(); setPlaying(true); } else if (!loopOn && done) setPlaying(false); });
+$('speed').addEventListener('input', e => { speed = +e.target.value; $('speedOut').textContent = speed + '×'; });
+document.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input,button')) return;
+  if (e.code === 'Space'){ e.preventDefault(); playBtn.click(); }
+  else if (e.code === 'ArrowRight'){ (e.shiftKey ? stepBtn : subBtn).click(); }
+});
+// test hook: simulate many sentences and report the widest row
+window.__sim = n => {
+  let maxW = 0, maxWords = 0, bad = 0, widest = '', tot = 0; const seen = new Set();
+  for (let i=0;i<n;i++){
+    const c = PROMPT.slice();
+    while (true){ const d = choices(c); const w = d[sample(d)][0]; c.push(w); if (w === '.') break; }
+    const W = c.reduce((a, w) => a + tileW(w) + TILE_GAP, 0) - TILE_GAP;
+    if (W > maxW){ maxW = W; widest = c.join(' '); }
+    maxWords = Math.max(maxWords, c.length); tot += c.length; seen.add(c.join(' '));
+    if (/ (and|with|to|for|a|an|the|my|some|of|in|on) \.$/.test(c.join(' '))) bad++;
+  }
+  return {maxW: Math.round(maxW), room: ROW_RIGHT - ROW_X0, maxWords, avgWords: +(tot/n).toFixed(1), bad, distinct: seen.size, widest};
+};
+
+run();
+setPlaying(true);
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
