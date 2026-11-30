@@ -29,6 +29,7 @@ main{margin:0 auto;padding-block:20px 48px;
   padding-left:max(16px, 3vw, env(safe-area-inset-left, 0px));padding-right:max(16px, 3vw, env(safe-area-inset-right, 0px))}
 .intro{margin:0 0 20px}
 .intro .byline{margin:-6px 0 18px;font-size:15px;color:var(--muted)}
+.intro .byline a{color:var(--you)}
 .lede b{color:var(--ink)}
 .traits{display:grid;grid-template-columns:1fr;gap:14px;margin:26px 0 8px}
 @media (min-width:760px){.traits{grid-template-columns:1fr 1fr}}
@@ -85,7 +86,7 @@ h1{font-size:clamp(26px,4.4vw,40px);line-height:1.15;margin:4px 0 14px;text-wrap
 <main>
   <header class="intro">
     <h1>How AI writes</h1>
-    <p class="byline">Prepared for Fountain Valley School by Terence Parr &rsquo;82</p>
+    <p class="byline">Prepared for Fountain Valley School by Terence Parr &rsquo;82<br>See <a href="https://explained.ai/">explained.ai</a> for more AI stuff</p>
     <p>To get the most from AI, we have to form a mental model of how it behaves, like any other tool. AI&rsquo;s most obvious quirk is that it can hallucinate or, at the very least, can give different results for the same prompt. Paraphrasing AI researcher Andrej Karpathy, AI is always dreaming but sometimes it&rsquo;s useful. The first step towards effective AI use is understanding why it &ldquo;dreams&rdquo; so that we can counteract or even take advantage of it.</p>
     <p>You also might have noticed that AI is much weaker and slower when generating text (or images) than it is at consuming and understanding information. That&rsquo;s because AI reads everything we give it all at once, sort of like a human looking at an image, but it replies one word at a time without the ability to back up to make corrections. Putting together the dreaming and reading-vs-generating nature of AI explains most of its behavior.</p>
     <p>To help visualize this, take a look at the enclosed animation I built for you (with AI&rsquo;s help) for a simplified and idealized AI reading and generating text. From the same phrase prefix, you&rsquo;ll see that the randomness inherent in the model yields different complete sentences. Below the animation, you&rsquo;ll find some more details to lock in this mental model.</p>
