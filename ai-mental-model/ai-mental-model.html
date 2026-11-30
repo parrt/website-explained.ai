@@ -9,7 +9,7 @@
 /* Layout: one tall cinematic stage, flow runs top to bottom (always a dark "lab" so the glass and glow read), controls and past runs beneath. */
 :root{
   --bg:#f4f5f8; --ink:#1b1d26; --muted:#5d6273; --line:#dde0e8; --chip:#e9ebf1;
-  --you:#2f6fdb; --ai:#d9622b; --stage:#0a0d1b;
+  --you:#2f6fdb; --ai:#d9622b; --stage:#060920;
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){
@@ -44,12 +44,12 @@ h1{font-size:clamp(26px,4.4vw,40px);line-height:1.15;margin:4px 0 14px;text-wrap
 /* the demo (stage + controls) shrinks so the whole animation fits the window height */
 .demo{max-width:max(320px, calc((100vh - 180px) * 1.5625));max-width:max(320px, calc((100svh - 180px) * 1.5625));margin:0 auto}
 .stage{container-type:inline-size;border-radius:20px;overflow:hidden;background:var(--stage);box-shadow:0 20px 50px -24px rgba(10,13,27,.55)}
-#scene{display:block;width:100%;height:auto;touch-action:manipulation}
+#scene{display:block;width:100%;aspect-ratio:1000/640;touch-action:manipulation;background:#060920}
 .tileText{font:600 19px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#fff}
 .rowText{font:600 20px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#eef1ff}
 .headText{font:700 13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.12em;fill:#8f9bc8}
 .pctText{font:600 15px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#aab3d8;font-variant-numeric:tabular-nums}
-.steps{list-style:none;margin:0;padding:clamp(5px,1.1cqw,10px) clamp(7px,1.6cqw,14px) clamp(7px,1.6cqw,14px);display:flex;gap:clamp(4px,.9cqw,8px);flex-wrap:wrap;background:var(--stage)}
+.steps{list-style:none;margin:0;border-top:1px solid #151b3d;padding:clamp(5px,1.1cqw,10px) clamp(7px,1.6cqw,14px) clamp(7px,1.6cqw,14px);display:flex;gap:clamp(4px,.9cqw,8px);flex-wrap:wrap;background:var(--stage)}
 .steps li{flex:1 1 0;min-width:max-content;text-align:center;font-size:clamp(8px,1.5cqw,15px);font-weight:700;letter-spacing:.09em;text-transform:uppercase;
   color:#7f89b3;border:1px solid #2a3157;border-radius:99px;padding:clamp(3px,.7cqw,7px) clamp(5px,1.1cqw,11px);transition:background .25s,color .25s,border-color .25s}
 .steps li.on{color:#0a0d1b;background:#eef1ff;border-color:#eef1ff}
@@ -87,113 +87,12 @@ h1{font-size:clamp(26px,4.4vw,40px);line-height:1.15;margin:4px 0 14px;text-wrap
     <h1>How AI writes</h1>
     <p class="byline">Prepared for Fountain Valley School by Terence Parr &rsquo;82</p>
     <p>To get the most from AI, we have to form a mental model of how it behaves, like any other tool. AI&rsquo;s most obvious quirk is that it can hallucinate or, at the very least, can give different results for the same prompt. Paraphrasing AI researcher Andrej Karpathy, AI is always dreaming but sometimes it&rsquo;s useful. The first step towards effective AI use is understanding why it &ldquo;dreams&rdquo; so that we can counteract or even take advantage of it.</p>
-    <p>You also might have noticed that AI is much weaker and slower when generating text (or images) than it is at consuming and understanding information. That&rsquo;s because AI reads everything we give it all at once, sort of like a human looking at an image, but it replies one word at a time without backing up to make corrections. Putting together the dreaming and reading-vs-generating nature of AI explains most of its behavior.</p>
+    <p>You also might have noticed that AI is much weaker and slower when generating text (or images) than it is at consuming and understanding information. That&rsquo;s because AI reads everything we give it all at once, sort of like a human looking at an image, but it replies one word at a time without the ability to back up to make corrections. Putting together the dreaming and reading-vs-generating nature of AI explains most of its behavior.</p>
     <p>To help visualize this, take a look at the enclosed animation I built for you (with AI&rsquo;s help) for a simplified and idealized AI reading and generating text. From the same phrase prefix, you&rsquo;ll see that the randomness inherent in the model yields different complete sentences. Below the animation, you&rsquo;ll find some more details to lock in this mental model.</p>
   </header>
   <div class="demo">
   <div class="stage">
-    <svg id="scene" viewBox="0 0 1000 640" role="img" aria-label="The whole sentence sinks into the wide mouth of a glass funnel at once. Activity flows down through a narrowing neural network into a lower chamber with a bar chart of possible next words, a box sweeps across and picks one, and the picked word rides a pneumatic tube back up to the end of the sentence.">
-      <defs>
-        <radialGradient id="bgGrad" cx="47%" cy="40%" r="80%">
-          <stop offset="0" stop-color="#1c2347"/><stop offset=".55" stop-color="#10142b"/><stop offset="1" stop-color="#070914"/>
-        </radialGradient>
-        <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="13" cy="13" r="1.3" fill="#ffffff" fill-opacity=".09"/></pattern>
-        <pattern id="dotsBright" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="13" cy="13" r="1.6" fill="#bcd4ff" fill-opacity=".2"/></pattern>
-        <linearGradient id="glassFill" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stop-color="#ffffff" stop-opacity=".13"/><stop offset=".18" stop-color="#ffffff" stop-opacity=".03"/>
-          <stop offset=".8" stop-color="#9fd8ff" stop-opacity=".025"/><stop offset="1" stop-color="#bfe3ff" stop-opacity=".1"/>
-        </linearGradient>
-        <linearGradient id="rimGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".3" stop-color="#ffffff" stop-opacity=".35"/><stop offset=".65" stop-color="#bfe3ff" stop-opacity=".22"/><stop offset="1" stop-color="#ffffff" stop-opacity=".7"/>
-        </linearGradient>
-        <linearGradient id="baseGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5275"/><stop offset="1" stop-color="#1b1f35"/></linearGradient>
-        <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#aeb8dc"/><stop offset=".45" stop-color="#565f88"/><stop offset="1" stop-color="#252a47"/></linearGradient>
-        <linearGradient id="metalH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#aeb8dc"/><stop offset=".45" stop-color="#565f88"/><stop offset="1" stop-color="#252a47"/></linearGradient>
-        <linearGradient id="sheenGrad" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
-        </linearGradient>
-        <linearGradient id="slotGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ec5ff" stop-opacity="0"/><stop offset="1" stop-color="#9ec5ff" stop-opacity=".5"/></linearGradient>
-        <radialGradient id="floorGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff9a5c" stop-opacity=".2"/><stop offset="1" stop-color="#ff9a5c" stop-opacity="0"/></radialGradient>
-        <!-- the vessel: a wide hopper that tapers to a waist, then opens into a lower chamber -->
-        <path id="vessel" d="M 70 106 V 160 C 70 225 320 275 320 345 C 320 358 110 352 110 398 V 572 Q 110 612 150 612 H 790 Q 830 612 830 572 V 398 C 830 352 620 358 620 345 C 620 275 870 225 870 160 V 106 Z"/>
-        <clipPath id="bodyClip"><use href="#vessel"/></clipPath>
-        <mask id="innerLine" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="800">
-          <use href="#vessel" fill="none" stroke="#fff" stroke-width="19"/>
-          <use href="#vessel" fill="none" stroke="#000" stroke-width="16.5"/>
-        </mask>
-        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-        <filter id="blur6" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
-        <filter id="blur2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.2"/></filter>
-        <filter id="blur10" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
-        <path id="tubePath" d="M 830 566 H 905 Q 950 566 950 521 V 101 Q 950 56 905 56 H 898"/>
-        <mask id="tubeEdgeMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="800">
-          <use href="#tubePath" stroke="#fff" stroke-width="46" fill="none"/>
-          <use href="#tubePath" stroke="#000" stroke-width="40" fill="none"/>
-        </mask>
-      </defs>
-
-      <rect width="1000" height="800" fill="url(#bgGrad)"/>
-      <rect width="1000" height="800" fill="url(#dots)"/>
-
-      <!-- refraction: the backdrop seen through the glass is magnified -->
-      <g clip-path="url(#bodyClip)">
-        <g transform="translate(470 360) scale(1.09) translate(-466 -356)">
-          <rect x="20" y="60" width="900" height="720" fill="url(#bgGrad)"/>
-        </g>
-      </g>
-
-      <!-- tube (back) -->
-      <use href="#tubePath" stroke="#ffffff" stroke-opacity=".05" stroke-width="42" fill="none"/>
-
-      <!-- stand -->
-      <rect x="150" y="612" width="640" height="14" rx="5" fill="url(#baseGrad)"/>
-      <rect x="166" y="612" width="608" height="2" fill="#fff" opacity=".2"/>
-
-      <use href="#vessel" fill="url(#glassFill)"/>
-      <g id="mesh" clip-path="url(#bodyClip)"></g>
-      <g id="cols"></g>
-      <g id="sel"></g>
-
-      <!-- glass, front layers: thick walls, streaks, highlights -->
-      <g clip-path="url(#bodyClip)" pointer-events="none">
-        <g id="sheen" transform="translate(-600 0)"></g>
-        <!-- wall thickness: a soft band just inside the outline, and a fine inner edge -->
-        <use href="#vessel" fill="none" stroke="#dcecff" stroke-opacity=".1" stroke-width="18"/>
-        <rect width="1000" height="800" fill="#ffffff" fill-opacity=".34" mask="url(#innerLine)"/>
-      </g>
-      <use id="rim" href="#vessel" fill="none" stroke="url(#rimGrad)" stroke-width="2.6" stroke-linejoin="round"/>
-      <!-- highlights that follow the curved walls -->
-      <g clip-path="url(#bodyClip)" pointer-events="none" filter="url(#blur2)">
-      </g>
-      <!-- metal clamp at the waist -->
-      <rect x="306" y="338" width="328" height="15" rx="5" fill="url(#metal)" opacity=".9"/>
-      <rect x="306" y="340" width="328" height="2" fill="#fff" opacity=".45"/>
-      <rect x="296" y="334" width="14" height="23" rx="4" fill="url(#metal)"/>
-      <rect x="630" y="334" width="14" height="23" rx="4" fill="url(#metal)"/>
-
-      <!-- thick glass lip around the mouth, with the wide intake slot -->
-      <rect x="104" y="80" width="732" height="18" fill="url(#slotGrad)" opacity=".35"/>
-      <rect x="56" y="93" width="828" height="16" rx="8" fill="#ffffff" fill-opacity=".1" stroke="url(#rimGrad)" stroke-width="2"/>
-      <path d="M 70 97 H 420" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round" filter="url(#blur2)"/>
-      <rect id="slot" x="100" y="97" width="740" height="8" rx="4" fill="#0a0d1b" fill-opacity=".75" stroke="#cfe2ff" stroke-opacity=".75" stroke-width="1.4"/>
-
-      <g id="trails" filter="url(#glow)"></g>
-      <g id="ghost"></g>
-      <g id="tiles"></g>
-      <g id="emit"></g>
-
-      <!-- pneumatic tube (front): glass edges, metal couplings, end fittings -->
-      <rect width="1000" height="800" fill="#ffffff" fill-opacity=".42" mask="url(#tubeEdgeMask)" pointer-events="none"/>
-      <path d="M 912 555 Q 938 552 939 524 V 104" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2.5" stroke-linecap="round" filter="url(#blur2)" pointer-events="none"/>
-      <g pointer-events="none">
-        <rect x="924" y="440" width="52" height="11" rx="3" fill="url(#metal)"/><rect x="924" y="442" width="52" height="1.6" fill="#fff" opacity=".5"/>
-        <rect x="924" y="310" width="52" height="11" rx="3" fill="url(#metal)"/><rect x="924" y="312" width="52" height="1.6" fill="#fff" opacity=".5"/>
-        <rect x="924" y="180" width="52" height="11" rx="3" fill="url(#metal)"/><rect x="924" y="182" width="52" height="1.6" fill="#fff" opacity=".5"/>
-        <rect x="826" y="540" width="13" height="52" rx="3" fill="url(#metalH)"/>
-        <rect x="868" y="540" width="11" height="52" rx="3" fill="url(#metalH)"/>
-        <rect x="888" y="30" width="13" height="52" rx="3" fill="url(#metalH)"/>
-      </g>
-    </svg>
+    <canvas id="scene" role="img" aria-label="The whole sentence pours as streams of light into the top ring of a slowly turning, funnel-shaped neural network. A wave of activity races down through the rings, and each possible next word waits as a rocket on a launch pad, and the network fills each one with glowing fuel; more fuel means a more likely word. A spotlight sweeps across the rockets and stops on one, which blasts off and tows its word up to the end of the sentence."></canvas>
     <ol class="steps" id="steps" aria-label="Steps for each new word">
       <li>Read in</li><li>Think</li><li>Pick</li><li>Append</li>
     </ol>
@@ -205,7 +104,7 @@ h1{font-size:clamp(26px,4.4vw,40px);line-height:1.15;margin:4px 0 14px;text-wrap
     <button class="ctl" id="stepBtn" type="button">Next word ⏭</button>
     <button class="ctl" id="againBtn" type="button">↻ Run again</button>
     <label class="loop" for="loop"><input id="loop" type="checkbox" checked> Keep running</label>
-    <label class="speed" for="speed">Speed <input id="speed" type="range" min="0.25" max="2.5" step="0.25" value="1"><output id="speedOut">1×</output></label>
+    <label class="speed" for="speed">Speed <input id="speed" type="range" min="0.25" max="2.5" step="0.25" value="1.25"><output id="speedOut">1.25×</output></label>
   </div>
   <div class="legend"><span><i class="sw you"></i>your words</span><span><i class="sw ai"></i>the AI's words</span></div>
   </div>
@@ -246,15 +145,14 @@ h1{font-size:clamp(26px,4.4vw,40px);line-height:1.15;margin:4px 0 14px;text-wrap
 
 <script>
 (() => {
-const NS = 'http://www.w3.org/2000/svg';
 const $ = id => document.getElementById(id);
-const svg = $('scene');
-function el(tag, attrs, parent){
-  const e = document.createElementNS(NS, tag);
-  for (const k in attrs) e.setAttribute(k, attrs[k]);
-  if (parent) parent.appendChild(e);
-  return e;
-}
+const cv = $('scene'), ctx = cv.getContext('2d');
+const VW = 1000, VH = 640;
+const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+const mctx = document.createElement('canvas').getContext('2d');
+function textW(s){ mctx.font = `600 19px ${FONT}`; return mctx.measureText(s).width; }
+const TILE_GAP = 5;
+const tileW = word => Math.max(30, textW(word) + 22);
 
 /* ---------------- the scripted "model" ----------------
    Next-word choices depend on the words so far (looked up by the last 3, 2, then 1 words),
@@ -357,7 +255,6 @@ function nextChoices(ctx){
     const key = ctx.slice(-n).join(' ');
     if (M[key]){
       let d = M[key];
-      // long sentences stop adding "and ..." / "with ..." so they wrap up naturally
       if (ctx.length >= 11){
         const kept = d.filter(([w]) => w !== 'and' && w !== 'with');
         if (kept.length && kept.length < d.length){
@@ -375,14 +272,13 @@ function sample(dist){
   for (let i=0;i<dist.length;i++){ acc += dist[i][1]; if (r < acc) return i; }
   return dist.length-1;
 }
-
 // keep runs short so the sentence always fits on one line
 function choices(ctx){
   let d = nextChoices(ctx);
   const g = ctx.length - PROMPT.length;
   const renorm = k => { const t = k.reduce((a, [, p]) => a + p, 0); return k.map(([w, p]) => [w, Math.round(p/t*100)/100]); };
   const has = w => d.some(([x]) => x === w);
-  const W = ctx.reduce((t, w) => t + tileW(w) + TILE_GAP, 0);   // row width so far
+  const W = ctx.reduce((t, w) => t + tileW(w) + TILE_GAP, 0);
   if ((g >= 6 || W > 590) && has('.')) return [['.', 1]];
   if (g >= 2 || W > 430){
     const kept = d.filter(([w]) => w !== 'and' && w !== 'with');
@@ -397,7 +293,7 @@ function choices(ctx){
 }
 
 /* ---------------- virtual clock + tweens ---------------- */
-let vt = 0, playing = true, speed = 1, gen = 0, vdtNow = 0;
+let vt = 0, playing = true, speed = 1.25, gen = 0, vdtNow = 0;
 let tweens = [];
 const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function tween(dur, fn, ease){ ease = ease || (x=>x); return new Promise(res => tweens.push({s:vt, d:Math.max(1,dur), fn, ease, res})); }
@@ -406,167 +302,229 @@ const easeInOut = t => t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
 const easeOut = t => 1-Math.pow(1-t,3);
 const lerp = (a,b,t) => a+(b-a)*t;
 const clamp01 = t => Math.max(0, Math.min(1, t));
-const qb = (p0,c,p2,t) => ({x:(1-t)*(1-t)*p0.x+2*(1-t)*t*c.x+t*t*p2.x, y:(1-t)*(1-t)*p0.y+2*(1-t)*t*c.y+t*t*p2.y});
+const gauss = (d, s) => Math.exp(-(d*d)/(2*s*s));
 function hash01(str, k){ let h = 2166136261 ^ k*16777619; for (const ch of str){ h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); h ^= h >>> 13; } h = Math.imul(h ^ (h >>> 15), 2246822507); return ((h ^ (h >>> 13)) >>> 0) / 4294967296; }
 function normalize(a){ const s = a.reduce((x,y)=>x+y,0) || 1; return a.map(v=>v/s); }
+const cubic = (p0,c1,c2,p3,t) => { const u = 1-t; return {x:u*u*u*p0.x + 3*u*u*t*c1.x + 3*u*t*t*c2.x + t*t*t*p3.x, y:u*u*u*p0.y + 3*u*u*t*c1.y + 3*u*t*t*c2.y + t*t*t*p3.y}; };
 
-/* ---------------- layers + constants ---------------- */
-const L = {tiles:$('tiles'), ghost:$('ghost'), emit:$('emit'), trails:$('trails'), cols:$('cols'), sel:$('sel'), mesh:$('mesh')};
-const BLUE = '#7aa7ff', ORANGE = '#ff9259';
-const COLORS = ['#ffbe5c','#4fd8c8','#b99cff','#ff8fc2'];
-const STOP_COLOR = '#d6dcea', OTHER_COLOR = '#6f7899';
-const ROW_Y = 56, ROW_X0 = 70, ROW_RIGHT = 880, TILE_GAP = 5;
-const CX = 470;
-const LAYERS = [{y:150, n:19, gap:40}, {y:208, n:13, gap:44}, {y:266, n:9, gap:48}, {y:324, n:5, gap:56}];
-const IN_W = 18*40 + 30;
-const BASE_Y = 540, BAR_MAXH = 128, BAR_W = 58, COL_DX = 130, LABEL_Y = 572, FAN_Y = 380;
-const NOZZLE = {x:832, y:566}, TUBE_END = {x:898, y:56};
-const tubePath = $('tubePath'), TUBE_LEN = tubePath.getTotalLength();
+/* ---------------- colors + glow sprites ---------------- */
+const WHITE = [255,255,255], BLUE = [122,167,255], ORANGE = [255,146,89];
+const COLORS = [[255,172,58],[79,216,200],[185,156,255],[255,143,194]];
+const STOP_COLOR = [214,220,234], OTHER_COLOR = [120,130,165], NODE = [120,160,255], SPARK = [200,222,255], STAR = [190,205,255];
+const css = (c, a) => `rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a == null ? 1 : a})`;
+const mix = (a, b, t) => [lerp(a[0],b[0],t), lerp(a[1],b[1],t), lerp(a[2],b[2],t)];
+function hsl(h, s, l){
+  s /= 100; l /= 100;
+  const k = n => (n + h/30) % 12, a = s*Math.min(l, 1-l);
+  const f = n => l - a*Math.max(-1, Math.min(k(n)-3, Math.min(9-k(n), 1)));
+  return [Math.round(f(0)*255), Math.round(f(8)*255), Math.round(f(4)*255)];
+}
+// each input neuron gets its own tint per word: a stand-in for the word's internal "meaning" numbers
+const embColor = (w, k) => hsl(Math.round(hash01(w, k % 5 + 1)*36)*10, 88, Math.round(55 + hash01(w, k % 5 + 11)*18));
+const sprites = new Map();
+function sprite(c){
+  const key = c.map(v => v|0).join(',');
+  let s = sprites.get(key);
+  if (!s){
+    s = document.createElement('canvas'); s.width = s.height = 64;
+    const g = s.getContext('2d'), gr = g.createRadialGradient(32,32,0,32,32,32);
+    gr.addColorStop(0, css(mix(c, WHITE, .65), 1)); gr.addColorStop(.16, css(c, .9));
+    gr.addColorStop(.42, css(c, .28)); gr.addColorStop(.7, css(c, .07)); gr.addColorStop(1, css(c, 0));
+    g.fillStyle = gr; g.fillRect(0,0,64,64);
+    sprites.set(key, s);
+  }
+  return s;
+}
+const nebs = new Map();
+function nebSprite(c){
+  const key = c.join(',');
+  let s = nebs.get(key);
+  if (!s){
+    s = document.createElement('canvas'); s.width = s.height = 128;
+    const g = s.getContext('2d'), gr = g.createRadialGradient(64,64,0,64,64,64);
+    gr.addColorStop(0, css(c, 1)); gr.addColorStop(.5, css(c, .35)); gr.addColorStop(1, css(c, 0));
+    g.fillStyle = gr; g.fillRect(0,0,128,128);
+    nebs.set(key, s);
+  }
+  return s;
+}
+function glowAt(c, x, y, r, a){
+  if (a <= .004 || r <= 0) return;
+  ctx.globalAlpha = Math.min(1, a);
+  ctx.drawImage(sprite(c), x - r, y - r, 2*r, 2*r);
+}
+function rr(x, y, w, h, r){
+  r = Math.min(r, w/2, h/2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
 
-const meas = el('text', {class:'tileText', x:-2000, y:-2000}, svg);
-function textW(s){ meas.textContent = s; return meas.getComputedTextLength(); }
-const tileW = word => Math.max(30, textW(word) + 22);
+/* ---------------- layout constants ---------------- */
+const ROW_Y = 56, ROW_X0 = 70, ROW_RIGHT = 880;
+const CX = 480, TILT = .14;
+const LAYERS = [{y:150, n:19, r:380}, {y:224, n:13, r:270}, {y:290, n:9, r:172}, {y:344, n:5, r:88}];
+const FAN_Y = 378, BASE_Y = 562, BAR_MAXH = 120, BAR_W = 60, COL_DX = 140, LABEL_Y = 594;
+const COLLECT = {x:CX, y:366};
+
+/* ---------------- canvas sizing ---------------- */
+let S = 1, cssW = 1000;
+const bgCv = document.createElement('canvas'), vigCv = document.createElement('canvas');
+function renderBg(){
+  for (const c of [bgCv, vigCv]){ c.width = cv.width; c.height = cv.height; }
+  const g = bgCv.getContext('2d'); g.setTransform(S,0,0,S,0,0);
+  const gr = g.createLinearGradient(0,0,0,VH);
+  gr.addColorStop(0,'#04061a'); gr.addColorStop(.55,'#0a1030'); gr.addColorStop(1,'#060920');
+  g.fillStyle = gr; g.fillRect(0,0,VW,VH);
+  // a faint floor grid under the bars, receding toward the network
+  g.strokeStyle = 'rgb(120,150,255)'; g.lineWidth = 1;
+  for (let k=0;k<=7;k++){
+    const q = k/7, y = BASE_Y + 3 + Math.pow(q, 1.7)*(VH - BASE_Y);
+    g.globalAlpha = .035 + .05*q; g.beginPath(); g.moveTo(0, y); g.lineTo(VW, y); g.stroke();
+  }
+  for (let i=-14;i<=14;i++){
+    g.globalAlpha = .045; g.beginPath(); g.moveTo(CX + i*26, BASE_Y + 3); g.lineTo(CX + i*26*3.2, VH); g.stroke();
+  }
+  g.globalAlpha = 1;
+  const v = vigCv.getContext('2d'); v.setTransform(S,0,0,S,0,0);
+  const vg = v.createRadialGradient(VW/2, VH*.46, VH*.32, VW/2, VH*.5, VW*.72);
+  vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,8,.6)');
+  v.fillStyle = vg; v.fillRect(0,0,VW,VH);
+}
+function resize(){
+  const w = cv.clientWidth || 1000;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const pw = Math.max(320, Math.min(2200, Math.round(w*dpr)));
+  if (pw === cv.width && cssW === w) return;
+  cv.width = pw; cv.height = Math.round(pw*VH/VW);
+  S = pw/VW; cssW = w;
+  renderBg();
+}
+if (window.ResizeObserver) new ResizeObserver(resize).observe(cv); else window.addEventListener('resize', resize);
+resize();
+const fs = () => cssW < 600 ? 1.4 : 1;     // bigger chart labels on phones
+
+/* ---------------- background life ---------------- */
+const stars = Array.from({length:150}, () => ({x:Math.random()*VW, y:Math.random()*VH, r:.5+Math.random()*1.3, p:Math.random()*6.28, s:.4+Math.random()*1.4}));
+const NEB = [{x:240, y:170, R:360, c:[60,40,160], a:.22, p:0}, {x:780, y:250, R:330, c:[20,110,150], a:.18, p:2}, {x:500, y:560, R:420, c:[90,30,120], a:.16, p:4}];
+
+/* ---------------- neural network: rings of neurons, wide at the top, slowly turning, each wired to the ring below ---------------- */
+const net = {nodes:[], links:[], phase:-9, rot:.35};
+LAYERS.forEach((Ly, li) => {
+  Ly.nodes = [];
+  for (let k=0;k<Ly.n;k++){
+    const n = {li, k, r:Ly.r, y:Ly.y, phi:k/Ly.n*Math.PI*2 + li*.37, emb:0, embCol:NODE, flash:0, px:0, py:0, d:0};
+    Ly.nodes.push(n); net.nodes.push(n);
+  }
+});
+for (let li=0; li<LAYERS.length-1; li++)
+  for (const a of LAYERS[li].nodes) for (const b of LAYERS[li+1].nodes)
+    net.links.push({a, b, w:.2 + Math.random()*.8, sel:Math.random() < .42, j:Math.random()*.25});
+const LAST = LAYERS[LAYERS.length-1].nodes;
+function project(){
+  for (const n of net.nodes){
+    const a = n.phi + net.rot, z = Math.sin(a);
+    n.px = CX + n.r*Math.cos(a); n.py = n.y + z*n.r*TILT; n.d = (z + 1)/2;
+  }
+}
 
 /* ---------------- tiles ---------------- */
-function makeTile(word, kind, parent){
-  const col = kind === 'prompt' ? BLUE : ORANGE;
-  const w = tileW(word);
-  const g = el('g', {opacity:0}, parent);
-  const glow = el('rect', {x:-w/2-4, y:-22, width:w+8, height:44, rx:13, fill:col, opacity:0, filter:'url(#blur6)'}, g);
-  el('rect', {x:-w/2, y:-18, width:w, height:36, rx:10, fill:col, 'fill-opacity':.24, stroke:col, 'stroke-width':1.5}, g);
-  el('rect', {x:-w/2+4, y:-15, width:w-8, height:11, rx:5.5, fill:'#fff', opacity:.13}, g);
-  const t = el('text', {class:'tileText', 'text-anchor':'middle', y:7}, g); t.textContent = word;
-  const cap = el('rect', {x:-w/2-9, y:-22, width:w+18, height:44, rx:22, fill:'#fff', 'fill-opacity':.1, stroke:'#fff', 'stroke-opacity':.8, 'stroke-width':1.6, opacity:0}, g);
-  return {g, w, word, kind, col, x:0, y:0, s:1, sy:1, r:0, o:1, glowV:0, glowEl:glow, by:0, cap, capO:0};
+function makeTile(word, kind){
+  return {word, kind, col: kind === 'prompt' ? BLUE : ORANGE, w: tileW(word), x:0, y:0, by:0, s:1, o:1, glow:0, flash:0};
 }
-function drawTile(t){
-  t.g.setAttribute('transform', `translate(${t.x.toFixed(1)} ${t.y.toFixed(1)}) rotate(${t.r.toFixed(1)}) scale(${t.s.toFixed(3)} ${(t.s*t.sy).toFixed(3)})`);
-  t.g.setAttribute('opacity', t.o.toFixed(3));
-  t.glowEl.setAttribute('opacity', clamp01(t.glowV).toFixed(3));
-  t.cap.setAttribute('opacity', clamp01(t.capO).toFixed(3));
-}
-let liveTiles = new Set();
+let sentence = [], flying = null;
 function layout(tiles){ let x = ROW_X0; return tiles.map(t => { const c = {x: x + t.w/2, y: ROW_Y}; x += t.w + TILE_GAP; return c; }); }
 
 /* ---------------- particles ---------------- */
-let parts = [];
-function spawn(x, y, col, r, life){
-  if (vdtNow <= 0 || reduceMotion) return;
-  const c = el('circle', {cx:x.toFixed(1), cy:y.toFixed(1), r, fill:col}, L.trails);
-  parts.push({c, born:vt, life, r});
-}
-
-/* ---------------- neural network: rows of neurons, wide at the top, each wired to the row below ---------------- */
-const net = {nodes:[], links:[], kick:0, emb:0, front:-999};
-LAYERS.forEach((Ly, li) => {
-  Ly.nodes = [];
-  for (let k=0;k<Ly.n;k++){ const n = {x:CX + (k - (Ly.n-1)/2)*Ly.gap, y:Ly.y, li, k}; Ly.nodes.push(n); net.nodes.push(n); }
-});
-for (let li=0; li<LAYERS.length-1; li++){
-  for (const a of LAYERS[li].nodes) for (const b of LAYERS[li+1].nodes){
-    const w = .2 + Math.random()*.8;
-    net.links.push({a, b, w, e: el('line', {x1:a.x, y1:a.y, x2:b.x, y2:b.y, stroke:'#9ec5ff', 'stroke-width':(.5 + w*.7).toFixed(2), opacity:.05}, L.mesh)});
+let streams = [], parts = [], rings = [], trail = [], trailFade = 0, tow = null;
+function burst(x, y, col, n, spd, life, up){
+  if (reduceMotion) n = Math.ceil(n/4);
+  for (let i=0;i<n;i++){
+    const a = Math.random()*Math.PI*2, v = spd*(.3 + Math.random()*.9);
+    parts.push({x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v - (up || 0), t0:vt, life:life*(.6 + Math.random()*.7), col, r:1.6 + Math.random()*2.6});
   }
 }
-const inBar = el('rect', {x:CX-IN_W/2, y:LAYERS[0].y-16, width:IN_W, height:32, rx:16, fill:'#cfe2ff', opacity:0, filter:'url(#blur6)'}, L.mesh);
-net.nodes.forEach(n => {
-  n.halo = el('circle', {cx:n.x, cy:n.y, r:13, fill:'#9ec5ff', opacity:0, filter:'url(#blur6)'}, L.mesh);
-  n.e = el('circle', {cx:n.x, cy:n.y, r:7, fill:'#141a36', stroke:'#9ec5ff', 'stroke-opacity':.55, 'stroke-width':1.5}, L.mesh);
-});
-LAYERS[0].nodes.forEach(n => {
-  n.embHalo = el('circle', {cx:n.x, cy:n.y, r:15, fill:'#fff', opacity:0, filter:'url(#blur6)'}, L.mesh);
-  n.embDot = el('circle', {cx:n.x, cy:n.y, r:8.5, fill:'#fff', opacity:0, stroke:'#fff', 'stroke-width':1.2, 'stroke-opacity':.8}, L.mesh);
-});
-const LAST = LAYERS[LAYERS.length-1].nodes;
-el('text', {class:'headText', transform:`translate(108 ${BASE_Y - BAR_MAXH/2}) rotate(-90)`, 'text-anchor':'middle', id:'axisLabel', opacity:0}, L.sel).textContent = 'LIKELIHOOD';
-const axisLabel = $('axisLabel');
+function ring(x, y, col, r1, dur){ rings.push({x, y, col, r1, t0:vt, dur}); }
 
-/* ---------------- candidate columns (a bar chart) ---------------- */
+/* ---------------- candidate pillars (a bar chart made of light) ---------------- */
 let cols = [], allCols = [], barScale = BAR_MAXH;
 function makeCols(dist, other){
   // the model scores every word it knows; the few shown are just the most likely ones
   const list = dist.map(([w, p]) => [w, p*(1-other), false]).concat([['all other words', other, true]]);
   const n = list.length;
-  barScale = BAR_MAXH / Math.max(.5, ...list.map(x => x[1]));   // tallest bar fills most of the chart
+  barScale = BAR_MAXH / Math.max(.5, ...list.map(x => x[1]));
   cols = list.map(([w, p, isOther], i) => {
     const col = isOther ? OTHER_COLOR : w === '.' ? STOP_COLOR : COLORS[i % COLORS.length];
-    const x = CX + (i - (n-1)/2)*COL_DX;
-    const g = el('g', {transform:`translate(${x} 0)`, opacity:0}, L.cols);
-    const fan = LAST.map(nd => el('line', {x1:nd.x - x, y1:nd.y + 7, x2:0, y2:FAN_Y, stroke:col, 'stroke-width':1.2, opacity:.12}, g));
-    const hlEl = el('rect', {x:-60, y:FAN_Y+6, width:120, height:BASE_Y + 56 - FAN_Y - 6, rx:14, fill:col, 'fill-opacity':0, stroke:col, 'stroke-opacity':0, 'stroke-width':2}, g);
-    el('rect', {x:-BAR_W/2, y:BASE_Y-BAR_MAXH, width:BAR_W, height:BAR_MAXH, rx:10, fill:'#fff', 'fill-opacity':.04}, g);
-    const bar = el('rect', {x:-BAR_W/2, y:BASE_Y, width:BAR_W, height:0, rx:9, fill:col}, g);
-    const barHi = el('rect', {x:-BAR_W/2+5, y:BASE_Y, width:9, height:0, rx:4.5, fill:'#fff', opacity:0}, g);
-    const pct = el('text', {class:'pctText', x:0, y:BASE_Y-8, 'text-anchor':'middle'}, g);
-    const label = el('text', {class:isOther ? 'rowTextSmall' : 'rowText', x:0, y:LABEL_Y, 'text-anchor':'middle'}, g); label.textContent = w;
-    const c = {g, fan, hlEl, bar, barHi, pct, label, word:w, col, final:p, other:isOther, x, p:0, pv:0, pt:0, o:0, ot:0, hl:0, hlt:0, flash:0, labelO:1};
+    const c = {word:w, col, final:p, other:isOther, x:CX + (i - (n-1)/2)*COL_DX, p:0, pv:0, pt:0, o:0, ot:0, hl:0, hlt:0, flash:0, labelO:1, fx:CX, fy:COLLECT.y, rot:0, fs:1, flame:0, shake:0, landed:false, pctO:0, padO:0};
     allCols.push(c);
     return c;
   });
 }
-const selG = el('g', {opacity:0}, L.sel);
-el('rect', {x:-64, y:FAN_Y+2, width:128, height:BASE_Y + 64 - FAN_Y - 2, rx:17, fill:'none', stroke:'#fff', 'stroke-width':8, opacity:.25, filter:'url(#blur6)'}, selG);
-el('rect', {x:-62, y:FAN_Y+4, width:124, height:BASE_Y + 60 - FAN_Y - 4, rx:16, fill:'#fff', 'fill-opacity':.06, stroke:'#fff', 'stroke-width':3}, selG);
+const ROCKET_H = 158, ROCKET_TOP = BASE_Y - ROCKET_H;
+const fuelH = c => Math.min(BAR_MAXH, clamp01(c.p)*barScale);   // more fuel = more likely word
+const smooth = t => t*t*(3 - 2*t);
+const lerpAngle = (a, b, t) => { let d = (b - a) % (Math.PI*2); if (d > Math.PI) d -= Math.PI*2; if (d < -Math.PI) d += Math.PI*2; return a + d*t; };
+const noseDir = r => ({x:Math.sin(r), y:-Math.cos(r)});
+function exhaust(x, y, r, col, n){
+  if (vdtNow <= 0 || reduceMotion) return;
+  const d = noseDir(r);
+  for (let i=0;i<n;i++){
+    const v = .05 + Math.random()*.09;
+    parts.push({x:x + (Math.random() - .5)*6, y:y + (Math.random() - .5)*6, vx:-d.x*v + (Math.random() - .5)*.04, vy:-d.y*v + (Math.random() - .5)*.04, t0:vt, life:350 + Math.random()*350, col: Math.random() < .5 ? [255,170,80] : col, r:1.4 + Math.random()*2.2, nog:1});
+  }
+}
 let selX = CX, selTarget = CX, selO = 0, selOt = 0, spinning = false, picked = null, selCol = null, axisO = 0;
 
 /* ---------------- story beats ---------------- */
-let loopOn = true;
-let sentence = [], done = false, stepMode = null, lap = 0;
-const sheen = $('sheen'), rim = $('rim'), slot = $('slot');
+let loopOn = true, done = false, stepMode = null, lap = 0;
 const stepEls = [...document.querySelectorAll('#steps li')];
 function setStep(k){ stepEls.forEach((e, i) => e.classList.toggle('on', i === k)); }
 async function stepEnd(){
   if (stepMode === 'step'){ stepMode = null; setPlaying(false); await wait(1); return; }
   await wait(lap === 0 ? 1000 : lap === 1 ? 500 : lap === 2 ? 250 : 120);
 }
-function sweepSheen(f){ return tween(1100*f, e => sheen.setAttribute('transform', `translate(${lerp(-260, 1050, e).toFixed(1)} 0)`), easeInOut); }
-function rimFlash(){ tween(700, e => rim.setAttribute('stroke-width', (2.6 + 2.2*Math.sin(Math.PI*e)).toFixed(2))); }
 
-// Step 1: the whole sentence sinks through the lid in one piece and spreads across the input neurons
+// Step 1: every word pours into the top ring of neurons at the same moment
 async function readIn(f){
   const old = allCols;
   old.forEach(c => { c.ot = 0; c.pt = 0; c.hlt = 0; });
   picked = null; cols = [];
-  (async () => { await wait(350*f); old.forEach(c => c.g.remove()); allCols = allCols.filter(c => !old.includes(c)); })();
-  const first = sentence[0], last = sentence[sentence.length-1];
-  const x0 = first.x - first.w/2, rw = (last.x + last.w/2) - x0;
-  const inL = CX - IN_W/2;
-  const ghosts = sentence.map(t => { const c = makeTile(t.word, t.kind, L.ghost); liveTiles.add(c); c.x = t.x; c.y = t.y; c.glowV = .6; c.tx = inL + ((t.x - x0)/rw)*IN_W; c.src = t; return c; });
-  tween(500*f, e => { sentence.forEach(t => t.glowV = Math.sin(Math.PI*e)*.9); });
-  tween(900*f, e => slot.setAttribute('stroke-opacity', (.75 + .25*Math.sin(Math.PI*e)).toFixed(2)));
-  const yIn = LAYERS[0].y;
-  await tween(1150*f, e => {
-    ghosts.forEach(c => {
-      c.y = lerp(ROW_Y, yIn, e);
-      c.x = lerp(c.src.x, c.tx, Math.pow(e, 1.4));
-      const q = clamp01((e - .55)/.45);
-      c.sy = lerp(1, .12, q); c.s = lerp(1, 1.12, q); c.o = 1 - q*q; c.glowV = .6 + q*.4;
-      if (Math.random() < .5) spawn(c.x + (Math.random()-.5)*c.w, c.y - 14 - Math.random()*16, c.col, 1.5 + Math.random()*2, 420);
-    });
-  }, easeInOut);
-  ghosts.forEach(c => { liveTiles.delete(c); c.g.remove(); });
-  // every input neuron lights at the same moment, tinted by the word above it
-  const edges = sentence.map(t => inL + ((t.x + t.w/2 + TILE_GAP/2 - x0)/rw)*IN_W);
-  LAYERS[0].nodes.forEach(n => {
-    let wi = edges.findIndex(ed => n.x <= ed); if (wi < 0) wi = sentence.length-1;
-    const w = sentence[wi].word.toLowerCase();
-    const c = `hsl(${Math.round(hash01(w, n.k % 5 + 1)*360)} 85% ${Math.round(50 + hash01(w, n.k % 5 + 11)*22)}%)`;
-    n.embDot.setAttribute('fill', c); n.embHalo.setAttribute('fill', c);
+  (async () => { await wait(450*f); allCols = allCols.filter(c => !old.includes(c)); })();
+  project();
+  const inNodes = [...LAYERS[0].nodes].sort((a, b) => a.px - b.px);
+  const total = sentence.reduce((s, t) => s + t.w, 0), N = inNodes.length;
+  let acc = 0;
+  const groups = sentence.map(t => {
+    const i0 = Math.min(N-1, Math.round(acc/total*N)); acc += t.w;
+    const i1 = Math.max(i0 + 1, Math.round(acc/total*N));
+    return inNodes.slice(i0, i1);
   });
-  net.emb = 1; net.kick = 1;
-  await wait(450*f);
+  sentence.forEach(t => tween(750*f, e => { t.glow = Math.sin(Math.PI*e); }));
+  const dur = 1100*Math.max(.7, f);
+  sentence.forEach((t, i) => {
+    const g = groups[i], w = t.word.toLowerCase();
+    const n = reduceMotion ? 4 : Math.round(22 + t.w/3);
+    for (let k=0;k<n;k++){
+      const node = g[k % g.length];
+      streams.push({sx: t.x + (Math.random()-.5)*(t.w - 8), sy: t.y + 4 + (Math.random()-.5)*16, to: node,
+        t0: vt + Math.random()*110*f, dur: dur*(.8 + .35*Math.random()), col: t.col, bend: (Math.random()-.5)*70,
+        arrive: () => { node.emb = 1; node.flash = 1; node.embCol = embColor(w, node.k); }});
+    }
+  });
+  await wait(dur*1.15 + 110*f);
+  await wait(350*f);
 }
-// Step 2: activity flows down through the network and ends as a likelihood for each possible next word
+// Step 2: a wave of activity runs down through the rings and ends as a likelihood for each possible next word
 async function think(dist, f, key){
-  rimFlash(); sweepSheen(f);
-  await tween(1350*Math.max(.6, f), e => { net.front = lerp(LAYERS[0].y - 30, FAN_Y + 30, e); }, easeInOut);
-  net.front = -999;
   const other = .01 + Math.round(hash01(key, 7)*3)/100;
   makeCols(dist, other);
-  await Promise.all(cols.map((c, i) => (async () => { await wait(i*110*f); c.ot = 1; c.pt = c.final; })()));
+  cols.forEach(c => { c.ot = 1; c.padO = 1; c.fx = c.x; c.fy = BASE_Y; });
+  await tween(1550*Math.max(.6, f), e => { net.phase = lerp(-.35, 4.05, e); });
+  net.phase = -9;
+  await Promise.all(cols.map((c, i) => (async () => { await wait(i*110*f); c.pt = c.final; c.landed = true; })()));
   await wait(900*f);
 }
-// Step 3: a lit box sweeps across the chart, wraps around, and slows to a stop; taller bars hold it longer
+// Step 3: a spotlight sweeps across the bars, wraps around, and slows to a stop; taller bars hold it longer
 async function spin(pick, f){
   const nReal = cols.filter(c => !c.other).length;
   const ps = normalize(cols.map(c => c.other ? c.final*2 : .5/nReal + .5*Math.max(.001, c.final)));
@@ -583,42 +541,56 @@ async function spin(pick, f){
   }, t => 1 - (1-t)*(1-t));
   spinning = false;
   picked = cols[pick];
-  cols.forEach(c => { c.hlt = c === picked ? 1 : 0; c.ot = c === picked ? 1 : .4; });
+  cols.forEach(c => { c.hlt = c === picked ? 1 : 0; c.ot = c === picked ? 1 : .35; if (c !== picked) c.flame = 0; });
   await wait(450*f);
   selOt = 0;
 }
-// Step 4: the picked word rides the tube back up and joins the end of the sentence
+// Step 4: the picked bar's light gathers into a word, which flies up and locks onto the end of the sentence
 async function emit(col, f){
-  const t = makeTile(col.word, 'gen', L.emit); liveTiles.add(t);
-  const P0 = {x:col.x, y:LABEL_Y - 6};
-  t.x = P0.x; t.y = P0.y; t.glowV = 1; t.s = 1.1;
-  col.labelO = 0;
+  const t = makeTile(col.word, 'gen');
+  t.o = 0; t.x = col.x; t.y = LABEL_Y - 6;
+  flying = t;
+  // engines up, shaking on the pad
+  await tween(520*f, e => { col.flame = lerp(0, 1.4, e); col.shake = e; col.labelO = 1 - e; t.o = e; t.glow = e; exhaust(col.fx, col.fy, 0, col.col, 2); }, easeOut);
+  col.shake = 0; col.landed = false; col.hlt = 0;
+  cols.forEach(c => { if (c !== col) c.ot = 0; });
   const dest = layout([...sentence, t])[sentence.length];
-  const C1 = {x:(P0.x + NOZZLE.x)/2, y:NOZZLE.y + 26}, C3 = {x:(TUBE_END.x + dest.x)/2, y:ROW_Y - 34};
-  const len = (a, c, b) => { let s = 0, prev = a; for (let i=1;i<=24;i++){ const q = qb(a, c, b, i/24); s += Math.hypot(q.x-prev.x, q.y-prev.y); prev = q; } return s; };
-  const LA = len(P0, C1, NOZZLE), LC = len(TUBE_END, C3, dest), total = LA + TUBE_LEN + LC;
-  await tween(Math.max(1000, 2100*f), e => {
-    const d = e*total;
-    if (d < LA){ const q = qb(P0, C1, NOZZLE, d/LA); t.x = q.x; t.y = q.y; t.r = 0; t.s = lerp(1.1, .78, d/LA); t.capO = clamp01((d/LA - .55)/.4); }
-    else if (d < LA + TUBE_LEN){
-      const l = d - LA, pt = tubePath.getPointAtLength(l), pt2 = tubePath.getPointAtLength(Math.min(TUBE_LEN, l+1.5));
-      let a = Math.atan2(pt2.y-pt.y, pt2.x-pt.x)*180/Math.PI; if (a > 90) a -= 360;
-      t.x = pt.x; t.y = pt.y; t.r = a >= -90 ? a : -180 - a; t.s = .78; t.capO = 1;
-    } else { const u = (d - LA - TUBE_LEN)/LC, q = qb(TUBE_END, C3, dest, u); t.x = q.x; t.y = q.y; t.r = 0; t.s = lerp(.78, 1, u); t.capO = 1 - clamp01(u*2.5); }
-    t.glowV = .6;
-    spawn(t.x + (Math.random()-.5)*10, t.y + (Math.random()-.5)*10, ORANGE, 1.6+Math.random()*2.4, 450);
+  const P0 = {x:col.x, y:BASE_Y}, C1 = {x:col.x, y:120}, C2 = {x:985, y:dest.y + 190}, P3 = dest;
+  const end = cubic(P0, C1, C2, P3, 1), pre = cubic(P0, C1, C2, P3, .98);
+  const dl = Math.hypot(end.x - pre.x, end.y - pre.y) || 1;
+  const XC = {x:dest.x + (end.x - pre.x)/dl*60, y:dest.y + (end.y - pre.y)/dl*60}, EXIT = {x:Math.min(1100, dest.x + 340), y:-170};
+  const exitAt = u => ({x:(1-u)*(1-u)*P3.x + 2*u*(1-u)*XC.x + u*u*EXIT.x, y:(1-u)*(1-u)*P3.y + 2*u*(1-u)*XC.y + u*u*EXIT.y});
+  const LAG = .16, T0 = {x:t.x, y:t.y};
+  trail = []; trailFade = 1; tow = {o:1};
+  await tween(Math.max(1300, 2300*f), e0 => {
+    const e = e0*(1 + LAG);
+    let q, q2;
+    if (e <= 1){ q = cubic(P0, C1, C2, P3, e); q2 = cubic(P0, C1, C2, P3, Math.min(1, e + .01)); if (e > .99) q2 = exitAt(.02); }
+    else { const u = (e - 1)/LAG; q = exitAt(u); q2 = exitAt(Math.min(1, u + .02)); if (u > .98) q2 = {x:q.x + (EXIT.x - XC.x)*.01, y:q.y + (EXIT.y - XC.y)*.01}; }
+    col.rot = Math.atan2(q2.y - q.y, q2.x - q.x) + Math.PI/2;
+    if (e < .08) col.rot = lerpAngle(0, col.rot, e/.08);
+    col.fx = q.x; col.fy = q.y; col.fs = 1 - .25*clamp01(e - .7); col.flame = 1.4;
+    // the word rides behind on a tow line
+    const te = Math.max(0, e - LAG), tq = te > 0 ? cubic(P0, C1, C2, P3, te) : T0;
+    t.x = te > 0 ? tq.x : lerp(T0.x, P0.x, clamp01(e/LAG)); t.y = te > 0 ? tq.y : lerp(T0.y, P0.y, clamp01(e/LAG)); t.glow = .9;
+    const nd = noseDir(col.rot);
+    tow.a = {x:col.fx - nd.x*4*col.fs, y:col.fy - nd.y*4*col.fs}; tow.b = {x:t.x, y:t.y}; tow.o = 1 - clamp01((e - 1)/.04);
+    if (vdtNow > 0){ trail.push({x:col.fx, y:col.fy}); if (trail.length > 34) trail.shift(); }
+    exhaust(col.fx, col.fy, col.rot, col.col, 3);
   }, t => t<.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2);
-  t.x = dest.x; t.y = dest.y; t.r = 0; t.s = 1; t.by = dest.y; t.capO = 0;
-  L.tiles.appendChild(t.g);
-  sentence.push(t);
-  tween(450*f, e => { t.glowV = .6*(1 - e); });
+  tow = null; col.ot = 0; col.o = 0; col.flame = 0;
+  t.x = dest.x; t.y = t.by = dest.y; t.s = 1; t.flash = 1;
+  sentence.push(t); flying = null;
+  ring(dest.x, dest.y, ORANGE, 70, 700);
+  burst(dest.x, dest.y, ORANGE, 10, .1, 500);
+  tween(500*f, e => { t.glow = .9*(1 - e); });
 }
 async function finale(){
   const n = sentence.length;
-  await tween(900 + n*60, e => {
+  await tween(900 + n*70, e => {
     sentence.forEach((t, i) => {
-      const local = clamp01((e*(n*60+900) - i*60)/500);
-      t.y = t.by - 10*Math.sin(Math.PI*local); t.glowV = Math.sin(Math.PI*local)*.9;
+      const local = clamp01((e*(n*70 + 900) - i*70)/500);
+      t.y = t.by - 10*Math.sin(Math.PI*local); t.glow = Math.sin(Math.PI*local);
     });
   });
   addHistory(sentence.map(t => ({w:t.word, k:t.kind})));
@@ -633,7 +605,7 @@ async function finale(){
 async function run(){
   const myGen = gen;
   for (const w of PROMPT){
-    const t = makeTile(w, 'prompt', L.tiles); liveTiles.add(t);
+    const t = makeTile(w, 'prompt');
     sentence.push(t);
     const p = layout(sentence)[sentence.length-1];
     t.x = p.x; t.by = p.y; t.y = p.y - 20; t.o = 0;
@@ -643,8 +615,8 @@ async function run(){
   await wait(700);
   lap = 0;
   while (myGen === gen){
-    const ctx = sentence.map(t => t.word);
-    const dist = choices(ctx), key = ctx.join(' ');
+    const ctxw = sentence.map(t => t.word);
+    const dist = choices(ctxw), key = ctxw.join(' ');
     const f = Math.max(.5, Math.pow(.88, lap));
     setStep(0); await readIn(f); await stepEnd();
     setStep(1); await think(dist, f, key); await stepEnd();
@@ -673,6 +645,277 @@ function addHistory(words){
   $('historyEmpty').hidden = true;
 }
 
+/* ---------------- drawing ---------------- */
+function drawTile(t){
+  if (t.o <= .01) return;
+  const w = t.w;
+  ctx.save(); ctx.translate(t.x, t.y); ctx.scale(t.s, t.s);
+  const g = clamp01(t.glow + t.flash*.8);
+  if (g > 0){ ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = t.o*g*.85; ctx.drawImage(sprite(t.col), -w/2 - 36, -46, w + 72, 92); }
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = t.o;
+  rr(-w/2, -18, w, 36, 10); ctx.fillStyle = 'rgba(8,12,34,.72)'; ctx.fill();
+  const gr = ctx.createLinearGradient(0, -18, 0, 18);
+  gr.addColorStop(0, css(t.col, .5)); gr.addColorStop(1, css(t.col, .16));
+  ctx.fillStyle = gr; ctx.fill();
+  ctx.lineWidth = 1.5; ctx.strokeStyle = css(mix(t.col, WHITE, .3), .95); ctx.stroke();
+  rr(-w/2 + 4, -15, w - 8, 10, 5); ctx.fillStyle = 'rgba(255,255,255,.13)'; ctx.fill();
+  if (t.flash > 0){ rr(-w/2, -18, w, 36, 10); ctx.fillStyle = `rgba(255,255,255,${(.4*t.flash).toFixed(3)})`; ctx.fill(); }
+  ctx.font = `600 19px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#fff';
+  ctx.fillText(t.word, 0, 7);
+  ctx.restore();
+}
+function drawNetwork(){
+  const ph = net.phase;
+  ctx.globalCompositeOperation = 'lighter';
+  // faint ring guides, so each layer reads as one row of neurons
+  ctx.strokeStyle = 'rgb(140,170,255)'; ctx.lineWidth = 1;
+  LAYERS.forEach((Ly, li) => {
+    ctx.globalAlpha = .13 + .3*gauss(li - ph, .3);
+    ctx.beginPath(); ctx.ellipse(CX, Ly.y, Ly.r, Ly.r*TILT, 0, 0, Math.PI*2); ctx.stroke();
+  });
+  // wiring, batched by brightness
+  const B = [[], [], [], []], hot = [];
+  for (const l of net.links){
+    const dd = Math.min(l.a.d, l.b.d);
+    const a = (.03 + .07*l.w)*(.25 + .75*dd);
+    const u = ph - l.a.li - l.j;
+    if (l.sel && u > 0 && u < 1) hot.push([l, u]);
+    B[Math.min(3, Math.floor(a/.026))].push(l);
+  }
+  ctx.strokeStyle = 'rgb(150,190,255)'; ctx.lineWidth = .9;
+  B.forEach((list, i) => {
+    if (!list.length) return;
+    ctx.globalAlpha = (i + .6)*.026;
+    ctx.beginPath();
+    for (const l of list){ ctx.moveTo(l.a.px, l.a.py); ctx.lineTo(l.b.px, l.b.py); }
+    ctx.stroke();
+  });
+  // activity racing along the wires: sparks leaving the top ring carry the words' colors
+  for (const [l, u] of hot){
+    const s = Math.sin(Math.PI*u), c = l.a.li === 0 && l.a.emb > .05 ? l.a.embCol : SPARK;
+    ctx.globalAlpha = .28*s; ctx.strokeStyle = css(c, 1); ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(l.a.px, l.a.py); ctx.lineTo(l.b.px, l.b.py); ctx.stroke();
+    const e = easeInOut(u);
+    glowAt(c, lerp(l.a.px, l.b.px, e), lerp(l.a.py, l.b.py, e), 7 + 3*l.a.d, .95*s);
+  }
+  // fan of beams from the last ring down to each candidate bar
+  const fanU = ph - 3;
+  for (const c of allCols){
+    const filling = clamp01((c.pt - c.p)*8);
+    const vis = Math.max(c.o*(.35 + .65*filling), fanU > 0 && fanU < 1.05 ? .8 : 0);
+    if (vis < .01) continue;
+    const ex = c.x, ey = ROCKET_TOP - 2;
+    ctx.strokeStyle = css(c.col, 1); ctx.lineWidth = 1.1;
+    ctx.globalAlpha = .07*vis;
+    ctx.beginPath();
+    for (const nd of LAST){ ctx.moveTo(nd.px, nd.py); ctx.lineTo(ex, ey); }
+    ctx.stroke();
+    if (fanU > 0 && fanU < 1.05){
+      const e = easeInOut(Math.min(1, fanU)), s = Math.sin(Math.PI*Math.min(1, fanU));
+      for (const nd of LAST) glowAt(c.col, lerp(nd.px, ex, e), lerp(nd.py, ey, e), 7, .9*s);
+    }
+    // while a rocket fills, its fuel keeps flowing down the lines
+    if (filling > .01){
+      for (const nd of LAST) for (let j=0;j<2;j++){
+        const u = (vt*.0016 + j*.5 + nd.k*.19) % 1;
+        glowAt(c.col, lerp(nd.px, ex, u), lerp(nd.py, ey, u), 5, .85*filling);
+      }
+    }
+  }
+  // the neurons themselves
+  for (const n of net.nodes){
+    const d = n.d, sz = .55 + .6*d;
+    const act = ph > -1 ? gauss(n.li - ph, .28) : 0;
+    glowAt(NODE, n.px, n.py, 15*sz, .3 + .4*d);
+    if (n.emb > .01) glowAt(n.embCol, n.px, n.py, 21*sz, n.emb*(.45 + .55*d));
+    if (act > .01) glowAt(SPARK, n.px, n.py, 28*sz, act*.95);
+    if (n.flash > .01) glowAt(WHITE, n.px, n.py, 16*sz, n.flash*.9);
+    glowAt(n.emb > .2 ? mix(n.embCol, WHITE, .4) : [200,215,255], n.px, n.py, 4.8*sz, .6 + .4*d);
+  }
+  // the bottom of the funnel gathers the result
+  const cg = ph > 2.5 ? gauss(ph - 3.6, .45) : 0;
+  if (cg > .01) glowAt(SPARK, COLLECT.x, COLLECT.y, 60, cg*.6);
+}
+function drawRocket(c){
+  const H = ROCKET_H, col = c.col, bw = 40, nozH = 8, noseH = 30;
+  const bodyTop = -(H - noseH), bodyBot = -nozH, bodyLen = bodyBot - bodyTop;
+  const fh = fuelH(c), frac = fh/BAR_MAXH;
+  let x = c.fx, y = c.fy;
+  if (c.shake){ x += Math.sin(vt*.09)*1.6*c.shake; y += Math.cos(vt*.13)*.8*c.shake; }
+  ctx.save(); ctx.translate(x, y); ctx.rotate(c.rot); ctx.scale(c.fs, c.fs);
+  // engine flame, only once the rocket is picked
+  if (c.flame > .02){
+    const fl = c.flame*(.85 + .3*Math.random()), L = 12 + 34*fl;
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, c.o*1.2);
+    const g = ctx.createLinearGradient(0, 0, 0, L);
+    g.addColorStop(0, 'rgba(255,255,235,.95)'); g.addColorStop(.3, 'rgba(255,205,100,.85)'); g.addColorStop(1, 'rgba(255,90,40,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-9, 0); ctx.quadraticCurveTo(-8, L*.45, 0, L); ctx.quadraticCurveTo(8, L*.45, 9, 0); ctx.closePath(); ctx.fill();
+    glowAt([255,150,70], 0, 8, 16 + 16*fl, .55*fl*c.o);
+  }
+  if (frac > .01){ ctx.globalCompositeOperation = 'lighter'; glowAt(col, 0, bodyBot - fh/2, 30 + fh*.6, .22*c.o); }
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = c.o;
+  const shade = (base, k) => { const g = ctx.createLinearGradient(-bw/2, 0, bw/2, 0);
+    g.addColorStop(0, css(mix(base, [0,0,10], .6*k + .2))); g.addColorStop(.28, css(mix(base, WHITE, .4*k))); g.addColorStop(.42, css(base));
+    g.addColorStop(.8, css(mix(base, [0,0,10], .3))); g.addColorStop(1, css(mix(base, [0,0,10], .7))); return g; };
+  // fins
+  ctx.fillStyle = shade(mix(col, [20,22,50], .15), .8);
+  for (const sx of [-1, 1]){
+    ctx.beginPath(); ctx.moveTo(sx*(bw/2 - 1), bodyBot - 36); ctx.lineTo(sx*(bw/2 + 16), bodyBot + 2);
+    ctx.lineTo(sx*(bw/2 + 16), bodyBot + 10); ctx.lineTo(sx*(bw/2 - 1), bodyBot + 2); ctx.closePath(); ctx.fill();
+  }
+  // nozzle
+  const ng = ctx.createLinearGradient(-11, 0, 11, 0);
+  ng.addColorStop(0, '#2e3350'); ng.addColorStop(.4, '#b7c0dc'); ng.addColorStop(1, '#262a44');
+  ctx.fillStyle = ng; ctx.beginPath(); ctx.moveTo(-8, -nozH - 1); ctx.lineTo(8, -nozH - 1); ctx.lineTo(11, 0); ctx.lineTo(-11, 0); ctx.closePath(); ctx.fill();
+  // body: a dim shell, with glowing fuel filling it from the bottom
+  rr(-bw/2, bodyTop - 1, bw, bodyLen + 2, 4);
+  ctx.fillStyle = shade(mix(col, [14,16,40], .74), .5); ctx.fill();
+  if (fh > .5){
+    ctx.save(); rr(-bw/2, bodyTop - 1, bw, bodyLen + 2, 4); ctx.clip();
+    const top = bodyBot - fh;
+    ctx.fillStyle = shade(col, 1); ctx.fillRect(-bw/2, top, bw, fh + 1);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = css(mix(col, WHITE, .6), .9); ctx.fillRect(-bw/2, top - 1, bw, 2.2);
+    ctx.restore();
+  }
+  // faint gauge marks every quarter of the tank
+  ctx.globalAlpha = c.o*.5; ctx.fillStyle = 'rgba(255,255,255,.35)';
+  for (let q=1;q<4;q++) ctx.fillRect(bw/2 - 7, bodyBot - bodyLen*q/4, 5, 1);
+  ctx.globalAlpha = c.o;
+  rr(-bw/2, bodyTop - 1, bw, bodyLen + 2, 4); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(220,230,255,.22)'; ctx.stroke();
+  // silver nose cone
+  const sg = ctx.createLinearGradient(-bw/2, 0, bw/2, 0);
+  sg.addColorStop(0, '#5b6384'); sg.addColorStop(.3, '#ffffff'); sg.addColorStop(.5, '#dfe4f3'); sg.addColorStop(1, '#3f4566');
+  ctx.fillStyle = sg; ctx.beginPath(); ctx.moveTo(-bw/2, bodyTop + 1);
+  ctx.bezierCurveTo(-bw/2, bodyTop - noseH*.55, -bw*.2, bodyTop - noseH*.95, 0, bodyTop - noseH);
+  ctx.bezierCurveTo(bw*.2, bodyTop - noseH*.95, bw/2, bodyTop - noseH*.55, bw/2, bodyTop + 1); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(30,34,60,.6)'; ctx.fillRect(-bw/2, bodyTop - 1, bw, 2.5);
+  ctx.restore();
+}
+function drawRockets(){
+  const k = fs();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  for (const c of allCols){
+    const po = Math.max(c.o, 0) * c.padO;
+    if (po < .01 && c.o < .01) continue;
+    const x = c.x;
+    // highlight behind the rocket that is picked or under the spotlight
+    const hlv = c.hl*.12 + c.flash*.2;
+    ctx.globalCompositeOperation = 'source-over';
+    if (hlv > .005){ ctx.globalAlpha = 1; rr(x - 62, FAN_Y + 10, 124, BASE_Y + 50 - FAN_Y - 10, 16); ctx.fillStyle = css(c.col, hlv); ctx.fill(); }
+    // launch pad
+    ctx.globalAlpha = po;
+    const pg = ctx.createLinearGradient(0, BASE_Y, 0, BASE_Y + 8);
+    pg.addColorStop(0, '#4a5274'); pg.addColorStop(1, '#171b33');
+    rr(x - 32, BASE_Y, 64, 8, 3); ctx.fillStyle = pg; ctx.fill();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = po*.8; ctx.fillStyle = css(c.col, .8); ctx.fillRect(x - 30, BASE_Y, 60, 1.5);
+    glowAt(c.col, x, BASE_Y + 3, 44, .16*po);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = po*c.labelO;
+    if (c.other){ ctx.font = `italic 600 ${14*k}px ${FONT}`; ctx.fillStyle = 'rgba(160,170,205,.95)'; }
+    else { ctx.font = `600 ${20*k}px ${FONT}`; ctx.fillStyle = '#eef1ff'; }
+    ctx.fillText(c.word, x, LABEL_Y);
+  }
+  for (const c of allCols) if (c.o > .01) drawRocket(c);
+  ctx.globalCompositeOperation = 'source-over';
+  for (const c of allCols){
+    if (c.pctO < .01 || c.o < .01) continue;
+    ctx.globalAlpha = c.pctO*c.o; ctx.font = `600 ${15*k}px ${FONT}`; ctx.fillStyle = 'rgba(205,214,245,.92)';
+    ctx.fillText(Math.round(clamp01(c.p)*100) + '%', c.x, ROCKET_TOP - 9);
+  }
+  if (axisO > .01){
+    ctx.save(); ctx.globalAlpha = axisO; ctx.translate(116, BASE_Y - BAR_MAXH/2); ctx.rotate(-Math.PI/2);
+    ctx.font = `700 ${13*k}px ${FONT}`; ctx.fillStyle = '#8f9bc8'; ctx.textAlign = 'center';
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '2px';
+    ctx.fillText('LIKELIHOOD', 0, 0);
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+    ctx.restore();
+  }
+  // the spotlight that does the picking
+  if (selO > .01){
+    const y0 = FAN_Y + 4;
+    ctx.globalCompositeOperation = 'lighter';
+    const cg = ctx.createLinearGradient(0, COLLECT.y, 0, y0 + 40);
+    cg.addColorStop(0, 'rgba(255,255,255,0)'); cg.addColorStop(1, 'rgba(255,255,255,.13)');
+    ctx.globalAlpha = selO; ctx.fillStyle = cg;
+    ctx.beginPath(); ctx.moveTo(COLLECT.x - 10, COLLECT.y); ctx.lineTo(COLLECT.x + 10, COLLECT.y);
+    ctx.lineTo(selX + 60, y0 + 40); ctx.lineTo(selX - 60, y0 + 40); ctx.closePath(); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.shadowColor = 'rgba(255,255,255,.9)'; ctx.shadowBlur = 18*S;
+    rr(selX - 63, y0, 126, BASE_Y + 52 - y0, 16);
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.globalAlpha = selO; ctx.stroke();
+    ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
+  }
+}
+function drawFx(sd){
+  ctx.globalCompositeOperation = 'lighter';
+  // light pouring from words into neurons (and from a bar into its word)
+  streams = streams.filter(s => {
+    const u = (vt - s.t0)/s.dur;
+    if (u >= 1){ if (s.arrive) s.arrive(); return false; }
+    if (u < 0) return true;
+    const tx = s.to.px, ty = s.to.py;
+    const cx = s.sx + (tx - s.sx)*.25 + s.bend, cy = s.sy + (ty - s.sy)*.6;
+    const at = e => { const v = 1 - e; return [v*v*s.sx + 2*v*e*cx + e*e*tx, v*v*s.sy + 2*v*e*cy + e*e*ty]; };
+    const e = easeInOut(u), [x, y] = at(e);
+    const [x1, y1] = at(Math.max(0, e - .05)), [x2, y2] = at(Math.max(0, e - .11));
+    glowAt(s.col, x2, y2, 4, .3); glowAt(s.col, x1, y1, 5.5, .55); glowAt(s.col, x, y, 8, 1); glowAt(WHITE, x, y, 2.4, .9);
+    return true;
+  });
+  parts = parts.filter(p => {
+    const a = (vt - p.t0)/p.life;
+    if (a >= 1) return false;
+    if (sd > 0){ const ms = sd*1000; p.x += p.vx*ms; p.y += p.vy*ms; if (!p.nog){ p.vx *= Math.pow(.997, ms); p.vy = p.vy*Math.pow(.997, ms) + .00008*ms; } }
+    glowAt(p.col, p.x, p.y, p.r*(1 - a*.6)*2.2, (1 - a)*.85);
+    return true;
+  });
+  rings = rings.filter(r => {
+    const a = (vt - r.t0)/r.dur;
+    if (a >= 1) return false;
+    const e = easeOut(a), R = lerp(12, r.r1, e);
+    ctx.globalAlpha = (1 - a)*.8; ctx.strokeStyle = css(r.col, 1); ctx.lineWidth = 3*(1 - a) + .6;
+    ctx.beginPath(); ctx.ellipse(r.x, r.y, R*1.5, R*.55, 0, 0, Math.PI*2); ctx.stroke();
+    return true;
+  });
+  if (tow && tow.a && tow.o > .01){
+    ctx.globalAlpha = .55*tow.o; ctx.strokeStyle = css(mix(ORANGE, WHITE, .4)); ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(tow.a.x, tow.a.y); ctx.lineTo(tow.b.x, tow.b.y); ctx.stroke();
+  }
+  // the exhaust streak behind the rocket
+  if (trail.length > 1 && trailFade > .01){
+    ctx.lineCap = 'round';
+    for (let pass=0; pass<2; pass++){
+      for (let i=1;i<trail.length;i++){
+        const a = i/trail.length;
+        ctx.globalAlpha = trailFade*a*(pass ? .7 : .35);
+        ctx.strokeStyle = pass ? css(mix(ORANGE, WHITE, .5), 1) : css(ORANGE, 1);
+        ctx.lineWidth = pass ? 1 + a*3 : 3 + a*12;
+        ctx.beginPath(); ctx.moveTo(trail[i-1].x, trail[i-1].y); ctx.lineTo(trail[i].x, trail[i].y); ctx.stroke();
+      }
+    }
+  }
+}
+function draw(now, sd){
+  ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(bgCv, 0, 0);
+  ctx.setTransform(S,0,0,S,0,0);
+  ctx.globalCompositeOperation = 'lighter';
+  for (const b of NEB){
+    const x = b.x, y = b.y;
+    ctx.globalAlpha = b.a; ctx.drawImage(nebSprite(b.c), x - b.R, y - b.R*.7, 2*b.R, 1.4*b.R);
+  }
+  for (const s of stars) glowAt(STAR, s.x, s.y, s.r*3.2, .18 + .42*(.5 + .5*Math.sin(s.p)));
+  drawNetwork();
+  drawRockets();
+  drawFx(sd);
+  ctx.globalCompositeOperation = 'source-over';
+  sentence.forEach(drawTile);
+  if (flying) drawTile(flying);
+  ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha = 1;
+  ctx.drawImage(vigCv, 0, 0);
+}
+
 /* ---------------- frame loop ---------------- */
 let lastT = performance.now();
 function frame(now){
@@ -695,50 +938,19 @@ function frame(now){
       c.o += (c.ot - c.o)*Math.min(1, sd*9);
       c.hl += (c.hlt - c.hl)*Math.min(1, sd*10);
       if (c.flash) c.flash = Math.max(0, c.flash - sd*5);
+      c.pctO += ((c.landed ? 1 : 0) - c.pctO)*Math.min(1, sd*8);
     }
     selX += (selTarget - selX)*Math.min(1, sd*(spinning ? 22 : 12));
     selO += (selOt - selO)*Math.min(1, sd*10);
-    net.kick = Math.max(0, net.kick - sd*1.6); net.emb = Math.max(0, net.emb - sd*.55);
     const vis = cols.reduce((m, c) => Math.max(m, c.o), 0);
     axisO += (vis - axisO)*Math.min(1, sd*10);
+    for (const n of net.nodes){ n.emb = Math.max(0, n.emb - sd*.42); n.flash = Math.max(0, n.flash - sd*3); }
+    for (const t of sentence) if (t.flash) t.flash = Math.max(0, t.flash - sd*2.5);
+    if (!flying) trailFade = Math.max(0, trailFade - sd*2.2);
+    if (!reduceMotion) net.rot += sd*.12;
   }
-  axisLabel.setAttribute('opacity', axisO.toFixed(3));
-  selG.setAttribute('transform', `translate(${selX.toFixed(1)} 0)`);
-  selG.setAttribute('opacity', selO.toFixed(3));
-  const fanB = Math.exp(-Math.pow(FAN_Y - 25 - net.front, 2)/(2*30*30));
-  for (const c of allCols){
-    const p = clamp01(c.p), h = Math.min(BAR_MAXH, p*barScale);
-    c.g.setAttribute('opacity', Math.max(0, c.o).toFixed(3));
-    c.bar.setAttribute('y', (BASE_Y - h).toFixed(1)); c.bar.setAttribute('height', h.toFixed(1));
-    c.barHi.setAttribute('y', (BASE_Y - h + 5).toFixed(1)); c.barHi.setAttribute('height', Math.max(0, h - 10).toFixed(1));
-    c.pct.setAttribute('y', (BASE_Y - h - 8).toFixed(1));
-    c.pct.textContent = Math.round(p*100) + '%';
-    c.hlEl.setAttribute('fill-opacity', (c.hl*.14 + c.flash*.18).toFixed(3));
-    c.hlEl.setAttribute('stroke-opacity', (c.hl*.9).toFixed(3));
-    c.label.setAttribute('opacity', c.labelO);
-    c.fan.forEach(ln => ln.setAttribute('opacity', (.14 + fanB*.7 + (c === picked ? .35 : 0)).toFixed(3)));
-  }
-  parts = parts.filter(pp => {
-    const a = (vt - pp.born)/pp.life;
-    if (a >= 1){ pp.c.remove(); return false; }
-    pp.c.setAttribute('opacity', ((1-a)*.85).toFixed(3));
-    pp.c.setAttribute('r', (pp.r*(1-a*.7)).toFixed(2));
-    return true;
-  });
-  inBar.setAttribute('opacity', (net.kick*.5).toFixed(3));
-  LAYERS[0].nodes.forEach(n => { n.embDot.setAttribute('opacity', net.emb.toFixed(3)); n.embHalo.setAttribute('opacity', (net.emb*.8).toFixed(3)); });
-  net.nodes.forEach(n => {
-    const d = n.y - net.front;
-    n.b = Math.exp(-(d*d)/(2*22*22));
-    n.halo.setAttribute('opacity', Math.min(.9, n.b*.85).toFixed(3));
-    n.e.setAttribute('fill', n.b > .35 ? '#dbe8ff' : '#141a36');
-    n.e.setAttribute('stroke-opacity', Math.min(1, .55 + n.b).toFixed(3));
-  });
-  net.links.forEach(l => {
-    const d = (l.a.y + l.b.y)/2 - net.front, b = Math.exp(-(d*d)/(2*28*28));
-    l.e.setAttribute('opacity', Math.min(.9, .035 + l.w*.05 + b*l.w*.7).toFixed(3));
-  });
-  liveTiles.forEach(t => { if (!t.g.isConnected) liveTiles.delete(t); else drawTile(t); });
+  project();
+  draw(now, sd);
   requestAnimationFrame(frame);
 }
 
@@ -752,10 +964,11 @@ function setPlaying(v){
 }
 function reset(){
   gen++; tweens = [];
-  ['tiles','ghost','emit','trails','cols'].forEach(k => L[k].replaceChildren());
-  liveTiles = new Set(); parts = []; cols = []; allCols = []; sentence = [];
-  picked = null; spinning = false; selO = selOt = 0; axisO = 0; done = false; stepMode = null; setStep(-1); net.front = -999; net.emb = 0; net.kick = 0;
-  sheen.setAttribute('transform', 'translate(-600 0)');
+  // the finished sentence dissolves into sparks
+  sentence.forEach(t => burst(t.x, t.y, t.col, 4, .04, 800, .05));
+  streams = []; rings = []; trail = []; cols = []; allCols = []; sentence = []; flying = null;
+  picked = null; spinning = false; selO = selOt = 0; axisO = 0; done = false; stepMode = null; setStep(-1); net.phase = -9;
+  net.nodes.forEach(n => { n.emb = 0; n.flash = 0; });
   run();
 }
 playBtn.addEventListener('click', () => { if (done){ reset(); setPlaying(true); return; } stepMode = null; setPlaying(!playing); });
